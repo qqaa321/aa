@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>結帳 — Time Traveler</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .ck{padding:clamp(28px,4vw,44px) 0 clamp(56px,7vw,90px)}
+  .ck h1{margin:0 0 30px;font-size:clamp(24px,3.4vw,32px);font-weight:300;letter-spacing:-.022em}
+  .ck-grid{display:grid;grid-template-columns:1fr 380px;gap:clamp(24px,4vw,48px);align-items:start}
+  @media(max-width:900px){.ck-grid{grid-template-columns:1fr}}
+  .ck-side{position:sticky;top:88px}
+  @media(max-width:900px){.ck-side{position:static;order:-1}}
+  .ck-side .panel{background:var(--bg-2);border-color:var(--line-2)}
+  .ck-sec{margin-bottom:34px}
+  .ck-sec h2{
+    font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-3);margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);
+  }
+  .pay-opt{
+    display:flex;gap:12px;align-items:flex-start;padding:15px 16px;
+    border:1px solid var(--line);border-radius:11px;cursor:pointer;
+    margin-bottom:9px;transition:all .2s var(--ease);background:#fff;
+  }
+  .pay-opt:hover{border-color:#cfd4da}
+  .pay-opt input{position:absolute;opacity:0;pointer-events:none}
+  .pay-opt .rd{
+    flex:0 0 17px;height:17px;border:1.5px solid #c8ccd2;border-radius:50%;
+    margin-top:2px;display:grid;place-items:center;transition:all .2s;
+  }
+  .pay-opt input:checked + .rd{background:var(--ink);border-color:var(--ink)}
+  .pay-opt input:checked + .rd::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+  .pay-opt:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+  .pay-opt .bd b{display:block;font-size:13.5px;font-weight:600;margin-bottom:3px}
+  .pay-opt .bd span{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.55}
+  .pay-info{
+    background:var(--bg-3);border-radius:10px;padding:14px 16px;
+    font-size:12.5px;color:var(--ink-2);line-height:1.9;margin-top:10px;white-space:pre-wrap;
+  }
+  .side-line{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+  .side-line:last-of-type{border-bottom:none}
+  .side-line .n{flex:1;min-width:0}
+  .side-line .n b{display:block;font-weight:500;margin-bottom:2px;line-height:1.4}
+  .side-line .n span{font-size:11.5px;color:var(--ink-3)}
+  .side-line .p{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ck-empty{padding:80px 20px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"></header>
+
+<div class="wrap">
+  <div class="ck" id="ck">
+    <h1>結帳</h1>
+    <div id="ckBody"></div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+  UI.init('checkout');
+  var root = document.getElementById('ck');
+  var body = document.getElementById('ckBody');
+  var u = TT.currentUser();
+  var payInfo = '';
+
+  TT.getSettings().then(function(s){ payInfo = (s && s.payment_info) || ''; }).catch(function(){});
+
+  function empty(){
+    root.innerHTML = '<div class="ck-empty">' +
+      '<h1 style="font-weight:300;margin-bottom:14px">購物車是空的</h1>' +
+      '<p class="muted" style="margin-bottom:26px">先去挑選你要的服務</p>' +
+      '<a class="btn" href="shop.html">瀏覽商品</a></div>';
+  }
+
+  function render(){
+    var items = TT.cart();
+    if (!items.length) { empty(); return; }
+
+    var total = TT.cartTotal();
+
+    body.innerHTML =
+      '<div class="ck-grid">' +
+        '<div>' +
+          '<form id="ckForm" novalidate>' +
+            '<div class="ck-sec">' +
+              '<h2>聯絡資料</h2>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>姓名</label><input class="inp" name="name" value="' + TT.esc(u ? (u.name||'') : '') + '" placeholder="怎麼稱呼你" autocomplete="name"></div>' +
+                '<div class="field"><label>電子郵件<span class="req">*</span></label><input class="inp" name="email" type="email" value="' + TT.esc(u ? u.email : '') + '" placeholder="you@example.com" required autocomplete="email"></div>' +
+              '</div>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>手機</label><input class="inp" name="phone" placeholder="0912-345-678" autocomplete="tel"></div>' +
+                '<div class="field"><label>LINE ID</label><input class="inp" name="contact" placeholder="方便聯繫的帳號"></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="ck-sec">' +
+              '<h2>付款方式</h2>' +
+              '<label class="pay-opt">' +
+                '<input type="radio" name="pay" value="manual" checked><i class="rd"></i>' +
+                '<div class="bd"><b>匯款後人工確認</b><span>送出訂單後我會聯繫你提供匯款資訊，確認收到款項才開始處理</span></div>' +
+              '</label>' +
+              '<label class="pay-opt">' +
+                '<input type="radio" name="pay" value="linepay"><i class="rd"></i>' +
+                '<div class="bd"><b>LINE 上約定付款</b><span>加 LINE 後討論付款方式，適合需要先詳談的委託</span></div>' +
+              '</label>' +
+              (payInfo ? '<div class="pay-info">' + TT.esc(payInfo) + '</div>' : '') +
+            '</div>' +
+
+            '<div class="ck-sec">' +
+              '<h2>備註</h2>' +
+              '<div class="field">' +
+                '<textarea class="inp" name="note" placeholder="例如：遊戲名稱、想要的規格、希望完成時間…"></textarea>' +
+                '<div class="hint">有指定需求寫在這裡，我會在報價時一併確認。</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<button class="btn wide lg" type="submit" id="submitBtn">送出訂單</button>' +
+            '<p class="hint" style="text-align:center;margin-top:12px">送出不會立即扣款，我會先與你確認細節。</p>' +
+          '</form>' +
+        '</div>' +
+
+        '<aside class="ck-side">' +
+          '<div class="panel">' +
+            '<h2 style="font-size:13px;font-weight:600;margin:0 0 14px">訂單摘要</h2>' +
+            items.map(function(x){
+              return '<div class="side-line">' +
+                '<div class="n"><b>' + TT.esc(x.name) + '</b><span>' + (x.spec ? TT.esc(x.spec) : TT.esc(x.unit)) + ' × ' + x.qty + '</span></div>' +
+                '<div class="p">' + TT.money(x.price * x.qty) + '</div>' +
+              '</div>';
+            }).join('') +
+            '<div class="divider" style="margin:16px 0"></div>' +
+            '<div class="sum-row"><span>小計</span><span>' + TT.money(total) + '</span></div>' +
+            '<div class="sum-row"><span>手續費</span><span>NT$ 0</span></div>' +
+            '<div class="sum-row total"><span>合計</span><b>' + TT.money(total) + '</b></div>' +
+            '<a class="btn ghost wide sm" href="shop.html" style="margin-top:4px">繼續選購</a>' +
+          '</div>' +
+        '</aside>' +
+      '</div>';
+
+    document.getElementById('ckForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = this;
+      var btn = document.getElementById('submitBtn');
+      var data = {
+        name: f.name.value.trim(),
+        email: f.email.value.trim(),
+        phone: f.phone.value.trim(),
+        contact: f.contact.value.trim(),
+        note: f.note.value.trim(),
+        pay: (f.querySelector('input[name=pay]:checked') || {}).value || 'manual'
+      };
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+        TT.toast('請填寫有效的電子郵件', 'err');
+        f.email.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '送出中…';
+
+      TT.placeOrder(data).then(function(d){
+        location.href = 'done.html';
+      }).catch(function(err){
+        TT.toast(err.message || '送出失敗，請稍後再試', 'err');
+        btn.disabled = false;
+        btn.textContent = '送出訂單';
+      });
+    });
+  }
+
+  render();
+  TT.onChange(render);
+})();
+</script>
+</body>
+</html>

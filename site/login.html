@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>登入 / 註冊 — Time Traveler</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .auth{padding:clamp(40px,7vw,80px) 0 clamp(60px,8vw,100px)}
+  .auth-box{max-width:420px;margin:0 auto}
+  .auth-box h1{margin:0 0 8px;font-size:26px;font-weight:400;letter-spacing:-.02em;text-align:center}
+  .auth-box > p{text-align:center;color:var(--ink-3);font-size:13px;margin:0 0 30px}
+  .tabs{
+    display:flex;background:var(--bg-3);border-radius:10px;padding:4px;margin-bottom:26px;
+  }
+  .tabs button{
+    flex:1;padding:9px;border:none;background:none;border-radius:8px;
+    font-size:13px;font-weight:500;color:var(--ink-3);cursor:pointer;transition:all .2s;
+  }
+  .tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .auth-alt{text-align:center;margin-top:22px;font-size:12.5px;color:var(--ink-3)}
+  .auth-alt a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .msg{
+    padding:12px 14px;border-radius:9px;font-size:12.5px;line-height:1.6;margin-bottom:18px;
+    background:#fdf4f3;color:var(--err);border:1px solid #f5dcd8;
+  }
+  .msg.ok{background:#f1f9f4;color:#0b7a44;border-color:#d5ecdf}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"></header>
+
+<div class="wrap-n">
+  <div class="auth">
+    <div class="auth-box">
+      <h1 id="authTitle">登入</h1>
+      <p id="authSub">登入後可以查看你的訂單與交付內容</p>
+
+      <div class="tabs" style="display:none" id="tabs">
+        <button data-tab="login" class="on">登入</button>
+        <button data-tab="register">註冊</button>
+      </div>
+
+      <div class="msg hide" id="msg"></div>
+
+      <form id="authForm" novalidate>
+        <div class="field hide" id="nameField">
+          <label>怎麼稱呼你</label>
+          <input class="inp" name="name" placeholder="王先生 / 小美" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label>電子郵件<span class="req">*</span></label>
+          <input class="inp" name="email" type="email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label>密碼<span class="req">*</span></label>
+          <input class="inp" name="password" type="password" placeholder="至少 6 個字元" required autocomplete="current-password" minlength="6" />
+          <div class="hint" id="pwHint" style="display:none">至少 6 個字元</div>
+        </div>
+        <button class="btn wide" type="submit" id="authBtn">登入</button>
+      </form>
+
+      <div class="auth-alt" id="authAlt">
+        還沒有帳號？<a href="#" id="toRegister">立即註冊</a>
+      </div>
+      <div class="auth-alt" style="margin-top:14px">
+        <a href="index.html" class="muted">← 回首頁</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+  UI.init('auth');
+  var mode = 'login';
+  var form = document.getElementById('authForm');
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('authBtn');
+  var tabs = document.getElementById('tabs');
+  var nameField = document.getElementById('nameField');
+  var title = document.getElementById('authTitle');
+  var sub = document.getElementById('authSub');
+  var alt = document.getElementById('authAlt');
+  var pwHint = document.getElementById('pwHint');
+
+  // 已登入就直接跳帳號頁
+  if (TT.currentUser()) { location.href = 'account.html'; return; }
+
+  function showMsg(text, ok){
+    msg.textContent = text;
+    msg.className = 'msg' + (ok ? ' ok' : '');
+  }
+  function hideMsg(){ msg.className = 'msg hide'; }
+
+  function setMode(m){
+    mode = m;
+    tabs.style.display = 'flex';
+    tabs.querySelectorAll('button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-tab') === m);
+    });
+    if (m === 'register') {
+      title.textContent = '建立帳號';
+      sub.textContent = '註冊後可以查看訂單與交付進度';
+      nameField.classList.remove('hide');
+      btn.textContent = '註冊';
+      pwHint.style.display = 'block';
+      alt.innerHTML = '已經有帳號？<a href="#" id="toLogin">登入</a>';
+      bindAlt();
+    } else {
+      title.textContent = '登入';
+      sub.textContent = '登入後可以查看你的訂單與交付內容';
+      nameField.classList.add('hide');
+      btn.textContent = '登入';
+      pwHint.style.display = 'none';
+      alt.innerHTML = '還沒有帳號？<a href="#" id="toRegister">立即註冊</a>';
+      bindAlt();
+    }
+    hideMsg();
+  }
+
+  function bindAlt(){
+    var a = alt.querySelector('a');
+    if (!a) return;
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      setMode(a.id === 'toRegister' ? 'register' : 'login');
+    });
+  }
+
+  tabs.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){ setMode(b.getAttribute('data-tab')); });
+  });
+  bindAlt();
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    hideMsg();
+    var email = form.email.value.trim();
+    var pw = form.password.value;
+    var name = (form.name ? form.name.value.trim() : '');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('請填寫有效的電子郵件'); return; }
+    if (pw.length < 6) { showMsg('密碼至少 6 個字元'); return; }
+
+    btn.disabled = true;
+    btn.textContent = mode === 'register' ? '註冊中…' : '登入中…';
+
+    if (mode === 'register') {
+      TT.signUp(email, pw, name).then(function(r){
+        btn.disabled = false;
+        if (r.needConfirm) {
+          showMsg('註冊成功，請去信箱點確認連結後再登入（也看一下垃圾郵件）', true);
+          setMode('login');
+          form.email.value = email;
+        } else {
+          showMsg('註冊成功，正在進入帳號頁…', true);
+          setTimeout(function(){ location.href = 'account.html'; }, 800);
+        }
+      }).catch(function(err){
+        btn.disabled = false;
+        btn.textContent = '註冊';
+        var m = err.message || '';
+        if (/already registered|already been registered/i.test(m)) m = '這個 Email 已經註冊過了，請直接登入';
+        else if (/Password/i.test(m)) m = '密碼強度不足，請至少 6 個字元';
+        showMsg(m);
+      });
+    } else {
+      TT.signIn(email, pw).then(function(r){
+        btn.disabled = false;
+        if (r.ok) {
+          showMsg('登入成功', true);
+          var next = TT.qs('next') || 'account.html';
+          setTimeout(function(){ location.href = next; }, 500);
+        } else {
+          btn.textContent = '登入';
+          showMsg(r.message);
+        }
+      }).catch(function(err){
+        btn.disabled = false;
+        btn.textContent = '登入';
+        showMsg(err.message || '登入失敗');
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>

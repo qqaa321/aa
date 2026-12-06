@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>全部商品 — Time Traveler</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .shop-head{padding:clamp(40px,6vw,64px) 0 0}
+  .shop-head h1{margin:0 0 10px;font-size:clamp(26px,4vw,38px);font-weight:300;letter-spacing:-.025em}
+  .shop-head p{margin:0;color:var(--ink-3);font-size:13.5px}
+  .filters{
+    display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 30px;
+    padding-bottom:24px;border-bottom:1px solid var(--line);
+  }
+  .chip{
+    padding:8px 16px;border:1px solid var(--line);border-radius:99px;
+    background:#fff;font-size:12.5px;color:var(--ink-2);cursor:pointer;
+    transition:all .2s var(--ease);white-space:nowrap;
+  }
+  .chip:hover{border-color:#c9ced5;color:var(--ink)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .shop-meta{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    margin-bottom:20px;font-size:12.5px;color:var(--ink-3);
+  }
+  .shop-meta select{
+    padding:7px 30px 7px 12px;border:1px solid var(--line);border-radius:8px;
+    font-size:12.5px;background:#fff;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%238d939b' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;
+  }
+  .cat-section{margin-bottom:52px}
+  .cat-section h2{
+    font-size:15px;font-weight:600;margin:0 0 4px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .cat-section .cnt{font-size:11px;color:var(--ink-3);font-weight:400;background:var(--bg-3);padding:2px 8px;border-radius:20px}
+  .cat-section > p{margin:0 0 20px;font-size:12.5px;color:var(--ink-3)}
+  .no-result{padding:80px 20px;text-align:center;color:var(--ink-3)}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"></header>
+
+<div class="wrap">
+  <div class="shop-head">
+    <h1 id="shopTitle">全部商品</h1>
+    <p id="shopSub">所有服務項目，價格公開，可直接下單。</p>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="shop-meta">
+    <span id="count">載入中…</span>
+    <select id="sort">
+      <option value="default">預設排序</option>
+      <option value="price-asc">價格：低到高</option>
+      <option value="price-desc">價格：高到低</option>
+      <option value="name">名稱</option>
+    </select>
+  </div>
+  <div id="list"></div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+  UI.init('shop');
+  var state = { cat: TT.qs('cat') || '', sort: 'default', cats: [], all: [] };
+
+  function card(p){
+    return '<a class="prod-card" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
+      '<div class="prod-thumb">' +
+        (p.cover_url ? '<img src="' + TT.esc(p.cover_url) + '" alt="' + TT.esc(p.name) + '" loading="lazy">' : '<span class="ph">' + TT.esc((p.categories && p.categories.name) || 'ITEM') + '</span>') +
+        (p.featured ? '<span class="prod-badge">熱門</span>' : '') +
+      '</div>' +
+      '<div class="prod-body">' +
+        '<div class="prod-cat">' + TT.esc((p.categories && p.categories.name) || '') + '</div>' +
+        '<h3>' + TT.esc(p.name) + '</h3>' +
+        '<p class="prod-sub">' + TT.esc(p.subtitle || '') + '</p>' +
+        '<div class="prod-foot">' +
+          '<span class="price">' + TT.money(p.price) + '<small>/ ' + TT.esc(p.unit || '件') + '</small></span>' +
+          '<span class="btn sm ghost">查看</span>' +
+        '</div>' +
+      '</div>' +
+    '</a>';
+  }
+
+  function render(){
+    var list = state.all.slice();
+    if (state.cat) list = list.filter(function(p){ return p.categories && p.categories.slug === state.cat; });
+
+    if (state.sort === 'price-asc') list.sort(function(a,b){return a.price-b.price});
+    else if (state.sort === 'price-desc') list.sort(function(a,b){return b.price-a.price});
+    else if (state.sort === 'name') list.sort(function(a,b){return a.name.localeCompare(b.name,'zh-Hant')});
+
+    document.getElementById('count').textContent = '共 ' + list.length + ' 項';
+
+    var box = document.getElementById('list');
+    if (!list.length) {
+      box.innerHTML = '<div class="no-result">這個分類目前沒有商品</div>';
+      return;
+    }
+
+    // 依分類分組顯示
+    var groups = [];
+    var map = {};
+    list.forEach(function(p){
+      var c = p.categories || { slug: 'other', name: '其他' };
+      if (!map[c.slug]) { map[c.slug] = { cat: c, items: [] }; groups.push(map[c.slug]); }
+      map[c.slug].items.push(p);
+    });
+
+    if (state.cat || state.sort !== 'default') {
+      // 單一分類或已排序：不分組
+      box.innerHTML = '<div class="prod-grid">' + list.map(card).join('') + '</div>';
+    } else {
+      box.innerHTML = groups.map(function(g){
+        return '<div class="cat-section">' +
+          '<h2>' + TT.esc(g.cat.name) + ' <span class="cnt">' + g.items.length + '</span></h2>' +
+          '<div class="prod-grid">' + g.items.map(card).join('') + '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  function renderFilters(){
+    var f = document.getElementById('filters');
+    var html = '<button class="chip' + (!state.cat ? ' on' : '') + '" data-cat="">全部</button>';
+    html += state.cats.map(function(c){
+      return '<button class="chip' + (state.cat === c.slug ? ' on' : '') + '" data-cat="' + TT.esc(c.slug) + '">' + TT.esc(c.name) + '</button>';
+    }).join('');
+    f.innerHTML = html;
+    f.querySelectorAll('.chip').forEach(function(b){
+      b.addEventListener('click', function(){
+        state.cat = b.getAttribute('data-cat');
+        var c = state.cats.filter(function(x){return x.slug===state.cat})[0];
+        document.getElementById('shopTitle').textContent = c ? c.name : '全部商品';
+        document.getElementById('shopSub').textContent = c ? (c.description || '') : '所有服務項目，價格公開，可直接下單。';
+        history.replaceState(null,'',state.cat ? ('?cat=' + state.cat) : location.pathname);
+        renderFilters();
+        render();
+      });
+    });
+  }
+
+  document.getElementById('sort').addEventListener('change', function(){
+    state.sort = this.value;
+    render();
+  });
+
+  Promise.all([TT.listCategories(), TT.listProducts({})]).then(function(r){
+    state.cats = r[0] || [];
+    state.all = r[1] || [];
+    var c = state.cats.filter(function(x){return x.slug===state.cat})[0];
+    if (c) {
+      document.getElementById('shopTitle').textContent = c.name;
+      document.getElementById('shopSub').textContent = c.description || '';
+    }
+    renderFilters();
+    render();
+  }).catch(function(e){
+    document.getElementById('list').innerHTML =
+      '<div class="panel"><p style="margin:0;color:var(--err)">讀取失敗：' + TT.esc(e.message) + '</p></div>';
+    document.getElementById('count').textContent = '—';
+  });
+})();
+</script>
+</body>
+</html>

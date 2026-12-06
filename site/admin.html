@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>後台 — Time Traveler</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  body{background:var(--bg-2)}
+  .ad-nav{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:100}
+  .ad-nav-in{max-width:1320px;margin:0 auto;padding:0 22px;height:58px;display:flex;align-items:center;gap:26px}
+  .ad-nav .brand b{font-size:13px;letter-spacing:.14em}
+  .ad-tabs{display:flex;gap:4px;flex:1}
+  .ad-tab{
+    padding:7px 15px;border-radius:8px;border:none;background:none;
+    font-size:13px;color:var(--ink-3);cursor:pointer;transition:all .2s;white-space:nowrap;
+  }
+  .ad-tab:hover{background:var(--bg-3);color:var(--ink)}
+  .ad-tab.on{background:var(--ink);color:#fff}
+  .ad-main{max-width:1320px;margin:0 auto;padding:26px 22px 90px}
+  @media(max-width:640px){
+    .ad-nav-in{padding:0 16px;gap:12px;overflow-x:auto}
+    .ad-main{padding:18px 16px 90px}
+  }
+
+  /* 登入 */
+  .ad-login{max-width:380px;margin:clamp(60px,12vh,120px) auto;text-align:center}
+  .ad-login h1{font-size:22px;font-weight:400;margin:0 0 8px;letter-spacing:-.02em}
+  .ad-login p{font-size:12.5px;color:var(--ink-3);margin:0 0 26px}
+  .ad-login form{text-align:left}
+
+  /* 統計卡 */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px}
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff}
+  .kpi span{font-size:11px;color:var(--ink-3);letter-spacing:.06em;display:block;margin-bottom:7px}
+  .kpi b{font-size:24px;font-weight:300;letter-spacing:-.02em;line-height:1.1;display:block}
+  .kpi b small{font-size:12px;color:var(--ink-3);font-weight:400;margin-left:4px}
+
+  .panel-f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  .panel-f select,.panel-f input{
+    padding:8px 13px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;background:#fff;
+  }
+  .panel-f input{flex:1;min-width:160px}
+
+  /* 表格 */
+  .tbl-wrap{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{
+    text-align:left;padding:12px 16px;font-size:11px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-3);background:var(--bg-2);border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  tbody td{padding:14px 16px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fcfcfd}
+  tbody tr{cursor:pointer}
+  .no-cell{font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+  .name-cell b{display:block;font-weight:600;font-size:13px;margin-bottom:2px}
+  .name-cell span{font-size:11.5px;color:var(--ink-3)}
+  .amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .badge{font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.04em;white-space:nowrap;display:inline-block}
+  .badge.pending{background:#fdf6e9;color:#9a6b12}
+  .badge.paid{background:#eef4fe;color:#2b5ea8}
+  .badge.delivered{background:#eef8f2;color:#0b7a44}
+  .badge.cancelled{background:#f6f6f7;color:#8d939b}
+  .badge.new{background:#fdf6e9;color:#9a6b12}
+  .badge.read{background:#eef4fe;color:#2b5ea8}
+  .badge.replied{background:#eef8f2;color:#0b7a44}
+  .badge.closed{background:#f6f6f7;color:#8d939b}
+  .tbl-scroll{overflow-x:auto}
+  .empty-tbl{padding:60px 20px;text-align:center;color:var(--ink-3);font-size:13px}
+
+  /* 商品卡列表 */
+  .plist{display:grid;gap:10px}
+  .prow{
+    display:flex;gap:16px;align-items:center;padding:14px 18px;
+    border:1px solid var(--line);border-radius:12px;background:#fff;transition:all .2s;
+  }
+  .prow:hover{border-color:#d2d6dc}
+  .prow .th{
+    flex:0 0 46px;height:46px;border-radius:8px;background:var(--bg-3);
+    display:grid;place-items:center;font-size:9px;color:var(--ink-4);overflow:hidden;
+  }
+  .prow .th img{width:100%;height:100%;object-fit:cover}
+  .prow .bd{flex:1;min-width:0}
+  .prow .bd b{display:block;font-size:13.5px;font-weight:600;margin-bottom:2px}
+  .prow .bd span{font-size:11.5px;color:var(--ink-3)}
+  .prow .pr{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prow .acts{display:flex;gap:6px}
+  .prow .off{opacity:.45}
+  @media(max-width:700px){
+    .prow{flex-wrap:wrap}
+    .prow .bd{flex:1 1 100%;order:3}
+  }
+
+  /* Modal */
+  .modal-mask{
+    position:fixed;inset:0;background:rgba(14,15,17,.4);z-index:300;
+    display:none;align-items:flex-start;justify-content:center;padding:40px 20px;
+    overflow-y:auto;backdrop-filter:blur(2px);
+  }
+  .modal-mask.on{display:flex}
+  .modal{
+    background:#fff;border-radius:16px;width:min(620px,100%);
+    box-shadow:0 20px 60px rgba(14,15,17,.2);animation:min .28s var(--ease) both;
+  }
+  @keyframes min{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .modal-h{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .modal-h h3{margin:0;font-size:15.5px;font-weight:600}
+  .modal-b{padding:22px 24px;max-height:min(64vh,600px);overflow-y:auto}
+  .modal-f{padding:16px 24px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .kv{display:flex;gap:14px;padding:9px 0;font-size:13px;border-bottom:1px solid var(--line-2)}
+  .kv:last-child{border-bottom:none}
+  .kv dt{flex:0 0 92px;color:var(--ink-3);margin:0;font-size:12.5px}
+  .kv dd{margin:0;flex:1;word-break:break-word}
+  .status-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="ad-nav">
+  <div class="ad-nav-in">
+    <span class="brand"><b>Time Traveler</b></span>
+    <div class="ad-tabs" id="adTabs" style="display:none">
+      <button class="ad-tab on" data-pane="orders">訂單</button>
+      <button class="ad-tab" data-pane="products">商品</button>
+      <button class="ad-tab" data-pane="inquiries">詢價</button>
+      <button class="ad-tab" data-pane="settings">設定</button>
+    </div>
+    <div class="nav-right" id="adRight"></div>
+  </div>
+</div>
+
+<div class="ad-main" id="adMain"></div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="js/store.js"></script>
+<script>
+(function(){
+  'use strict';
+  var main = document.getElementById('adMain');
+  var tabs = document.getElementById('adTabs');
+  var right = document.getElementById('adRight');
+  var mask = document.getElementById('modalMask');
+  var modal = document.getElementById('modal');
+  var pane = 'orders';
+  var data = { orders: [], products: [], inquiries: [], cats: [], settings: {} };
+  var user = null;
+
+  var STATUS = {
+    pending:{t:'待付款',c:'pending'}, paid:{t:'已付款',c:'paid'},
+    delivered:{t:'已交付',c:'delivered'}, cancelled:{t:'已取消',c:'cancelled'}
+  };
+  var ST_STATUS = { new:{t:'新',c:'new'}, read:{t:'已看',c:'read'}, replied:{t:'已回覆',c:'replied'}, closed:{t:'結案',c:'closed'} };
+
+  /* ---------------- 登入畫面 ---------------- */
+  function renderLogin(msg){
+    tabs.style.display = 'none';
+    right.innerHTML = '';
+    main.innerHTML =
+      '<div class="ad-login">' +
+        '<h1>後台登入</h1>' +
+        '<p>請用店長帳號登入</p>' +
+        (msg ? '<div class="msg" style="background:#fdf4f3;color:var(--err);border:1px solid #f5dcd8;padding:12px 14px;border-radius:9px;font-size:12.5px;margin-bottom:18px;text-align:left">' + TT.esc(msg) + '</div>' : '') +
+        '<form id="loginForm">' +
+          '<div class="field"><label>電子郵件</label><input class="inp" name="email" type="email" required autocomplete="username"></div>' +
+          '<div class="field"><label>密碼</label><input class="inp" name="password" type="password" required autocomplete="current-password"></div>' +
+          '<button class="btn wide" type="submit" id="lgBtn">登入</button>' +
+        '</form>' +
+        '<p style="margin-top:22px;font-size:11.5px;color:var(--ink-4);line-height:1.7">' +
+          '沒有帳號？先到 Supabase → Authentication → Users 建立，<br>再執行 SQL 把 is_owner 設為 true。' +
+        '</p>' +
+      '</div>';
+
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      var b = document.getElementById('lgBtn');
+      b.disabled = true; b.textContent = '登入中…';
+      TT.signIn(this.email.value.trim(), this.password.value).then(function(r){
+        if (!r.ok) { b.disabled = false; b.textContent = '登入'; renderLogin(r.message); return; }
+        boot();
+      }).catch(function(err){
+        b.disabled = false; b.textContent = '登入';
+        renderLogin(err.message);
+      });
+    });
+  }
+
+  /* ---------------- 啟動 ---------------- */
+  function boot(){
+    user = TT.currentUser();
+    if (!user) { renderLogin(); return; }
+
+    // 檢查是否為店長
+    TT.api('/rest/v1/profiles?id=eq.' + user.id + '&select=is_owner,email,display_name&limit=1')
+      .then(function(a){
+        var p = a && a[0];
+        if (!p || !p.is_owner) {
+          renderLogin('這個帳號不是店長。請在 Supabase 執行 SQL 把 is_owner 設為 true，或換成店長帳號登入。');
+          TT.signOut();
+          return;
+        }
+        tabs.style.display = 'flex';
+        right.innerHTML = '<button class="btn ghost sm" id="outBtn">登出</button>';
+        document.getElementById('outBtn').addEventListener('click', function(){
+          TT.signOut(); location.reload();
+        });
+        loadAll();
+      })
+      .catch(function(e){
+        renderLogin('權限檢查失敗：' + e.message);
+      });
+  }
+
+  function loadAll(){
+    main.innerHTML = '<div style="padding:70px 0;text-align:center;color:var(--ink-3)">載入中…</div>';
+    Promise.all([
+      TT.api('/rest/v1/orders?select=*&order=created_at.desc&limit=200'),
+      TT.api('/rest/v1/products?select=*,categories(slug,name)&order=created_at.desc'),
+      TT.api('/rest/v1/inquiries?select=*&order=created_at.desc&limit=200'),
+      TT.listCategories(),
+      TT.getSettings()
+    ]).then(function(r){
+      data.orders = r[0] || [];
+      data.products = r[1] || [];
+      data.inquiries = r[2] || [];
+      data.cats = r[3] || [];
+      data.settings = r[4] || {};
+      render();
+    }).catch(function(e){
+      main.innerHTML = '<div class="panel"><p style="color:var(--err);margin:0">載入失敗：' + TT.esc(e.message) + '</p>' +
+        '<p class="muted" style="font-size:12.5px;margin:8px 0 0">如果是 401/403，代表 RLS 擋住。請確認 SQL 已全部執行（含 is_owner 設定）。</p></div>';
+    });
+  }
+
+  /* ---------------- 主渲染 ---------------- */
+  function render(){
+    if (pane === 'orders') renderOrders();
+    else if (pane === 'products') renderProducts();
+    else if (pane === 'inquiries') renderInquiries();
+    else renderSettings();
+  }
+
+  function fmt(s){
+    if (!s) return '';
+    var d = new Date(s);
+    return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+
+  /* ----- 訂單 ----- */
+  function renderOrders(){
+    var o = data.orders;
+    var pending = o.filter(function(x){return x.status==='pending'}).length;
+    var paid = o.filter(function(x){return x.status==='paid'}).length;
+    var done = o.filter(function(x){return x.status==='delivered'}).length;
+    var revenue = o.filter(function(x){return x.status!=='cancelled'}).reduce(function(s,x){return s+Number(x.total||0)},0);
+
+    main.innerHTML =
+      '<div class="kpis">' +
+        '<div class="kpi"><span>待處理</span><b>' + pending + '<small>筆</small></b></div>' +
+        '<div class="kpi"><span>已付款待交付</span><b>' + paid + '<small>筆</small></b></div>' +
+        '<div class="kpi"><span>已完成</span><b>' + done + '<small>筆</small></b></div>' +
+        '<div class="kpi"><span>累計金額</span><b>' + TT.money(revenue).replace('NT$ ','') + '<small>元</small></b></div>' +
+      '</div>' +
+      '<div class="panel-f">' +
+        '<select id="fStatus">' +
+          '<option value="">全部狀態</option>' +
+          '<option value="pending">待付款</option>' +
+          '<option value="paid">已付款</option>' +
+          '<option value="delivered">已交付</option>' +
+          '<option value="cancelled">已取消</option>' +
+        '</select>' +
+        '<input id="fKw" placeholder="搜尋訂單號 / Email / 姓名">' +
+        '<button class="btn ghost sm" id="refreshBtn">重新整理</button>' +
+      '</div>' +
+      '<div class="tbl-wrap"><div class="tbl-scroll">' +
+        (o.length ? '<table><thead><tr>' +
+          '<th>訂單號</th><th>客戶</th><th>金額</th><th>狀態</th><th>時間</th>' +
+        '</tr></thead><tbody id="oBody">' + o.map(orderRow).join('') + '</tbody></table>' :
+          '<div class="empty-tbl">還沒有任何訂單<br><span style="font-size:12px">網站有人下單時會出現在這裡</span></div>') +
+      '</div></div>';
+
+    var fS = document.getElementById('fStatus');
+    var fK = document.getElementById('fKw');
+    function applyFilter(){
+      var st = fS.value, kw = fK.value.trim().toLowerCase();
+      var rows = o.filter(function(x){
+        if (st && x.status !== st) return false;
+        if (kw) {
+          var hay = (x.order_no + ' ' + (x.email||'') + ' ' + (x.customer_name||'')).toLowerCase();
+          if (hay.indexOf(kw) < 0) return false;
+        }
+        return true;
+      });
+      var b = document.getElementById('oBody');
+      if (!b) return;
+      if (!rows.length) { b.innerHTML = '<tr><td colspan="5"><div class="empty-tbl">沒有符合條件的訂單</div></td></tr>'; return; }
+      b.innerHTML = rows.map(orderRow).join('');
+    }
+    if (fS) { fS.addEventListener('change', applyFilter); fK.addEventListener('input', applyFilter); }
+    var rb = document.getElementById('refreshBtn');
+    if (rb) rb.addEventListener('click', loadAll);
+
+    var b = document.getElementById('oBody');
+    if (b) b.addEventListener('click', function(e){
+      var tr = e.target.closest('tr[data-id]');
+      if (tr) openOrder(tr.getAttribute('data-id'));
+    });
+  }
+
+  function orderRow(x){
+    var st = STATUS[x.status] || {t:x.status,c:'cancelled'};
+    return '<tr data-id="' + x.id + '">' +
+      '<td class="no-cell">' + TT.esc(x.order_no) + '</td>' +
+      '<td class="name-cell"><b>' + TT.esc(x.customer_name || '（未填）') + '</b><span>' + TT.esc(x.email||'') + '</span></td>' +
+      '<td class="amt">' + TT.money(x.total) + '</td>' +
+      '<td><span class="badge ' + st.c + '">' + st.t + '</span></td>' +
+      '<td class="muted" style="font-size:12px;white-space:nowrap">' + fmt(x.created_at) + '</td>' +
+    '</tr>';
+  }
+
+  function openOrder(id){
+    var o = data.orders.filter(function(x){return x.id===id})[0];
+    if (!o) return;
+    TT.api('/rest/v1/order_items?order_id=eq.' + id + '&select=*').then(function(items){
+      var st = STATUS[o.status] || {t:o.status,c:'cancelled'};
+      modal.innerHTML =
+        '<div class="modal-h"><h3>訂單 ' + TT.esc(o.order_no) + '</h3><span class="badge ' + st.c + '">' + st.t + '</span></div>' +
+        '<div class="modal-b">' +
+          '<dl style="margin:0 0 18px">' +
+            kv('客戶', o.customer_name || '（未填）') +
+            kv('Email', o.email) +
+            (o.phone ? kv('手機', o.phone) : '') +
+            (o.contact_line ? kv('LINE', o.contact_line) : '') +
+            kv('下單時間', new Date(o.created_at).toLocaleString('zh-TW')) +
+            (o.note ? kv('備註', o.note) : '') +
+          '</dl>' +
+          '<h4 style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px">項目</h4>' +
+          (items||[]).map(function(i){
+            return '<div class="kv"><dt>' + TT.esc(i.name) + '</dt><dd>' + TT.money(Number(i.price)*Number(i.qty)) + ' <span class="muted">× ' + i.qty + (i.spec ? ' · ' + TT.esc(i.spec) : '') + '</span></dd></div>';
+          }).join('') +
+          '<div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:12px"><dt><b>合計</b></dt><dd><b>' + TT.money(o.total) + '</b></dd></div>' +
+          '<h4 style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:22px 0 10px">變更狀態</h4>' +
+          '<div class="status-btns" id="stBtns">' +
+            ['pending','paid','delivered','cancelled'].map(function(s){
+              return '<button class="btn ' + (o.status===s?'':'ghost') + ' sm" data-st="' + s + '">' + STATUS[s].t + '</button>';
+            }).join('') +
+          '</div>' +
+          '<h4 style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:22px 0 10px">內部備註</h4>' +
+          '<textarea class="inp" id="adminNote" placeholder="記錄處理進度…">' + TT.esc(o.admin_note||'') + '</textarea>' +
+        '</div>' +
+        '<div class="modal-f">' +
+          '<button class="btn ghost sm" id="mClose">關閉</button>' +
+          '<button class="btn sm" id="mSave">儲存備註</button>' +
+        '</div>';
+      mask.classList.add('on');
+
+      document.getElementById('mClose').addEventListener('click', closeModal);
+      document.getElementById('mSave').addEventListener('click', function(){
+        var note = document.getElementById('adminNote').value;
+        TT.api('/rest/v1/orders?id=eq.' + o.id, {
+          method: 'PATCH',
+          headers: { 'Prefer': 'return=representation' },
+          body: { admin_note: note }
+        }).then(function(){
+          o.admin_note = note;
+          TT.toast('已儲存', 'ok');
+        }).catch(function(e){ TT.toast('儲存失敗：' + e.message, 'err'); });
+      });
+      document.getElementById('stBtns').addEventListener('click', function(e){
+        var b = e.target.closest('[data-st]');
+        if (!b) return;
+        var s = b.getAttribute('data-st');
+        var body = { status: s };
+        if (s === 'delivered') body.delivered_at = new Date().toISOString();
+        TT.api('/rest/v1/orders?id=eq.' + o.id, {
+          method: 'PATCH',
+          headers: { 'Prefer': 'return=representation' },
+          body: body
+        }).then(function(r){
+          o.status = s;
+          TT.toast('狀態已改為「' + STATUS[s].t + '」', 'ok');
+          closeModal();
+          renderOrders();
+        }).catch(function(e){ TT.toast('更新失敗：' + e.message, 'err'); });
+      });
+    });
+  }
+
+  function kv(k, v){
+    return '<div class="kv"><dt>' + TT.esc(k) + '</dt><dd>' + TT.esc(v) + '</dd></div>';
+  }
+
+  function closeModal(){ mask.classList.remove('on'); }
+
+  /* ----- 商品 ----- */
+  function renderProducts(){
+    main.innerHTML =
+      '<div class="panel-f">' +
+        '<button class="btn sm" id="addProd">+ 新增商品</button>' +
+        '<select id="fCat2"><option value="">全部分類</option>' +
+          data.cats.map(function(c){return '<option value="' + c.slug + '">' + TT.esc(c.name) + '</option>'}).join('') +
+        '</select>' +
+        '<input id="fKw2" placeholder="搜尋商品名稱">' +
+      '</div>' +
+      '<div class="plist" id="plist"></div>';
+
+    function drawRows(){
+      var cat = document.getElementById('fCat2').value;
+      var kw = document.getElementById('fKw2').value.trim().toLowerCase();
+      var list = data.products.filter(function(p){
+        if (cat && (!p.categories || p.categories.slug !== cat)) return false;
+        if (kw && p.name.toLowerCase().indexOf(kw) < 0) return false;
+        return true;
+      });
+      var box = document.getElementById('plist');
+      if (!list.length) { box.innerHTML = '<div class="empty-tbl">沒有符合的商品</div>'; return; }
+      box.innerHTML = list.map(function(p){
+        return '<div class="prow' + (p.published ? '' : ' off') + '" data-id="' + p.id + '">' +
+          '<div class="th">' + (p.cover_url ? '<img src="' + TT.esc(p.cover_url) + '">' : 'ITEM') + '</div>' +
+          '<div class="bd"><b>' + TT.esc(p.name) + (p.published ? '' : ' <span style="font-size:10px;color:var(--warn)">（已下架）</span>') + '</b>' +
+            '<span>' + TT.esc((p.categories&&p.categories.name)||'未分類') + (p.sku ? ' · ' + TT.esc(p.sku) : '') + '</span></div>' +
+          '<div class="pr">' + TT.money(p.price) + '</div>' +
+          '<div class="acts"><button class="btn ghost sm" data-edit="' + p.id + '">編輯</button></div>' +
+        '</div>';
+      }).join('');
+      box.querySelectorAll('[data-edit]').forEach(function(b){
+        b.addEventListener('click', function(e){
+          e.stopPropagation();
+          openProduct(b.getAttribute('data-edit'));
+        });
+      });
+    }
+    document.getElementById('fCat2').addEventListener('change', drawRows);
+    document.getElementById('fKw2').addEventListener('input', drawRows);
+    document.getElementById('addProd').addEventListener('click', function(){ openProduct(null); });
+    drawRows();
+  }
+
+  function openProduct(id){
+    var p = id ? data.products.filter(function(x){return x.id===id})[0] : {
+      name:'', subtitle:'', description:'', price:0, unit:'件',
+      category_id: data.cats[0] ? data.cats[0].id : '', published:true, featured:false,
+      cover_url:'', sku:'', compare_price:'', delivery_type:'manual', sort_order:0
+    };
+    if (!p) return;
+
+    modal.innerHTML =
+      '<div class="modal-h"><h3>' + (id ? '編輯商品' : '新增商品') + '</h3></div>' +
+      '<div class="modal-b">' +
+        '<div class="field"><label>名稱<span class="req">*</span></label><input class="inp" id="pName" value="' + TT.esc(p.name) + '"></div>' +
+        '<div class="field"><label>副標</label><input class="inp" id="pSub" value="' + TT.esc(p.subtitle||'') + '" placeholder="一句話說明"></div>' +
+        '<div class="grid-2">' +
+          '<div class="field"><label>價格<span class="req">*</span></label><input class="inp" id="pPrice" type="number" min="0" value="' + (p.price||0) + '"></div>' +
+          '<div class="field"><label>單位</label><input class="inp" id="pUnit" value="' + TT.esc(p.unit||'件') + '" placeholder="件 / 式 / 組"></div>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div class="field"><label>分類</label><select class="inp" id="pCat">' +
+            '<option value="">未分類</option>' +
+            data.cats.map(function(c){return '<option value="' + c.id + '"' + (p.category_id===c.id?' selected':'') + '>' + TT.esc(c.name) + '</option>'}).join('') +
+          '</select></div>' +
+          '<div class="field"><label>SKU</label><input class="inp" id="pSku" value="' + TT.esc(p.sku||'') + '" placeholder="選填"></div>' +
+        '</div>' +
+        '<div class="field"><label>封面圖網址</label><input class="inp" id="pCover" value="' + TT.esc(p.cover_url||'') + '" placeholder="https://..."></div>' +
+        '<div class="field"><label>說明</label><textarea class="inp" id="pDesc" style="min-height:120px">' + TT.esc(p.description||'') + '</textarea></div>' +
+        '<div class="field"><label>排序（數字小的在前）</label><input class="inp" id="pSort" type="number" value="' + (p.sort_order||0) + '"></div>' +
+        '<div style="display:flex;gap:20px;margin-top:6px">' +
+          '<label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" id="pPub" ' + (p.published!==false?'checked':'') + '> 上架</label>' +
+          '<label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" id="pFeat" ' + (p.featured?'checked':'') + '> 熱門</label>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-f">' +
+        (id ? '<button class="btn danger sm" id="pDel" style="margin-right:auto">刪除</button>' : '') +
+        '<button class="btn ghost sm" id="pCancel">取消</button>' +
+        '<button class="btn sm" id="pSave">儲存</button>' +
+      '</div>';
+    mask.classList.add('on');
+
+    document.getElementById('pCancel').addEventListener('click', closeModal);
+    if (id) {
+      document.getElementById('pDel').addEventListener('click', function(){
+        if (!confirm('確定刪除「' + p.name + '」？')) return;
+        TT.api('/rest/v1/products?id=eq.' + id, { method:'DELETE' }).then(function(){
+          closeModal(); TT.toast('已刪除','ok'); loadAll();
+        }).catch(function(e){ TT.toast('刪除失敗：' + e.message,'err'); });
+      });
+    }
+    document.getElementById('pSave').addEventListener('click', function(){
+      var body = {
+        name: document.getElementById('pName').value.trim(),
+        subtitle: document.getElementById('pSub').value.trim(),
+        price: Number(document.getElementById('pPrice').value) || 0,
+        unit: document.getElementById('pUnit').value.trim() || '件',
+        category_id: document.getElementById('pCat').value || null,
+        sku: document.getElementById('pSku').value.trim() || null,
+        cover_url: document.getElementById('pCover').value.trim() || '',
+        description: document.getElementById('pDesc').value,
+        sort_order: Number(document.getElementById('pSort').value) || 0,
+        published: document.getElementById('pPub').checked,
+        featured: document.getElementById('pFeat').checked
+      };
+      if (!body.name) { TT.toast('請填商品名稱','err'); return; }
+      var req = id
+        ? TT.api('/rest/v1/products?id=eq.' + id, { method:'PATCH', headers:{'Prefer':'return=representation'}, body: body })
+        : TT.api('/rest/v1/products', { method:'POST', headers:{'Prefer':'return=representation'}, body: body });
+      req.then(function(){
+        closeModal(); TT.toast(id ? '已更新' : '已新增', 'ok'); loadAll();
+      }).catch(function(e){ TT.toast('儲存失敗：' + e.message,'err'); });
+    });
+  }
+
+  /* ----- 詢價 ----- */
+  function renderInquiries(){
+    var list = data.inquiries;
+    main.innerHTML =
+      '<div class="tbl-wrap"><div class="tbl-scroll">' +
+        (list.length ? '<table><thead><tr><th>時間</th><th>姓名</th><th>聯絡</th><th>想問</th><th>狀態</th></tr></thead><tbody>' +
+          list.map(function(x){
+            var s = ST_STATUS[x.status] || {t:x.status,c:'new'};
+            return '<tr data-inq="' + x.id + '">' +
+              '<td class="muted" style="font-size:12px;white-space:nowrap">' + fmt(x.created_at) + '</td>' +
+              '<td>' + TT.esc(x.name||'') + '</td>' +
+              '<td style="font-size:12.5px">' + TT.esc(x.contact||'') + '</td>' +
+              '<td style="font-size:12.5px">' + TT.esc(x.service||'—') + (x.budget ? ' · ' + TT.esc(x.budget) : '') + '</td>' +
+              '<td><span class="badge ' + s.c + '">' + s.t + '</span></td>' +
+            '</tr>';
+          }).join('') + '</tbody></table>' :
+          '<div class="empty-tbl">還沒有詢價訊息</div>') +
+      '</div></div>';
+
+    main.querySelectorAll('tr[data-inq]').forEach(function(tr){
+      tr.addEventListener('click', function(){
+        var x = list.filter(function(y){return y.id===tr.getAttribute('data-inq')})[0];
+        modal.innerHTML =
+          '<div class="modal-h"><h3>詢價詳情</h3></div>' +
+          '<div class="modal-b">' +
+            kv('時間', new Date(x.created_at).toLocaleString('zh-TW')) +
+            kv('姓名', x.name || '（未填）') +
+            kv('聯絡', x.contact) +
+            kv('類別', x.service || '未指定') +
+            kv('預算', x.budget || '未指定') +
+            '<div style="margin-top:16px"><div style="font-size:12px;color:var(--ink-3);margin-bottom:6px">訊息</div>' +
+            '<div style="font-size:13px;line-height:1.9;white-space:pre-wrap;background:var(--bg-3);padding:14px;border-radius:9px">' + TT.esc(x.message||'（無）') + '</div></div>' +
+          '</div>' +
+          '<div class="modal-f">' +
+            '<button class="btn ghost sm" id="mClose">關閉</button>' +
+            '<a class="btn sm" href="https://line.me/R/ti/p/' + TT.CFG.lineId + '" target="_blank">用 LINE 回覆</a>' +
+          '</div>';
+        mask.classList.add('on');
+        document.getElementById('mClose').addEventListener('click', closeModal);
+      });
+    });
+  }
+
+  /* ----- 設定 ----- */
+  function renderSettings(){
+    var s = data.settings || {};
+    main.innerHTML =
+      '<div class="panel" style="max-width:660px">' +
+        '<h2 style="font-size:14px;margin:0 0 20px">站台設定</h2>' +
+        '<div class="field"><label>品牌名稱</label><input class="inp" id="sBrand" value="' + TT.esc(s.brand_name||'') + '"></div>' +
+        '<div class="field"><label>一句話介紹</label><textarea class="inp" id="sTag">' + TT.esc(s.tagline||'') + '</textarea></div>' +
+        '<div class="grid-2">' +
+          '<div class="field"><label>LINE ID</label><input class="inp" id="sLine" value="' + TT.esc(s.contact_line||'') + '" placeholder="@898vpmwu"></div>' +
+          '<div class="field"><label>聯絡 Email</label><input class="inp" id="sEmail" value="' + TT.esc(s.contact_email||'') + '"></div>' +
+        '</div>' +
+        '<div class="field"><label>匯款資訊（顯示在結帳頁）</label><textarea class="inp" id="sPay" placeholder="銀行：&#10;帳號：&#10;戶名：">' + TT.esc(s.payment_info||'') + '</textarea></div>' +
+        '<div class="field"><label>公告</label><input class="inp" id="sAnn" value="' + TT.esc(s.announcement||'') + '"></div>' +
+        '<button class="btn" id="sSave">儲存設定</button>' +
+      '</div>' +
+      '<div class="panel" style="max-width:660px;margin-top:16px">' +
+        '<h2 style="font-size:14px;margin:0 0 12px">系統資訊</h2>' +
+        '<dl style="margin:0">' +
+          kv('登入帳號', user.email) +
+          kv('資料庫', TT.CFG.url) +
+          kv('商品數', String(data.products.length)) +
+          kv('訂單數', String(data.orders.length)) +
+        '</dl>' +
+      '</div>';
+
+    document.getElementById('sSave').addEventListener('click', function(){
+      var body = {
+        brand_name: document.getElementById('sBrand').value.trim(),
+        tagline: document.getElementById('sTag').value.trim(),
+        contact_line: document.getElementById('sLine').value.trim(),
+        contact_email: document.getElementById('sEmail').value.trim(),
+        payment_info: document.getElementById('sPay').value,
+        announcement: document.getElementById('sAnn').value.trim()
+      };
+      TT.api('/rest/v1/app_settings?id=eq.1', { method:'PATCH', headers:{'Prefer':'return=representation'}, body: body })
+        .then(function(){ TT.toast('已儲存','ok'); loadAll(); })
+        .catch(function(e){ TT.toast('儲存失敗：' + e.message,'err'); });
+    });
+  }
+
+  /* ---------------- 事件 ---------------- */
+  document.getElementById('adTabs').addEventListener('click', function(e){
+    var b = e.target.closest('.ad-tab');
+    if (!b) return;
+    document.querySelectorAll('.ad-tab').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    pane = b.getAttribute('data-pane');
+    render();
+  });
+
+  mask.addEventListener('click', function(e){ if (e.target === mask) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+
+  /* ---------------- 啟動 ---------------- */
+  TT.restoreSession();
+  boot();
+})();
+</script>
+</body>
+</html>

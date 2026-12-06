@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的帳號 — Time Traveler</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .acc{padding:clamp(28px,4vw,44px) 0 clamp(56px,7vw,90px)}
+  .acc-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:32px;flex-wrap:wrap;
+  }
+  .acc-head h1{margin:0;font-size:clamp(22px,3.2vw,30px);font-weight:300;letter-spacing:-.02em}
+  .acc-head p{margin:6px 0 0;font-size:13px;color:var(--ink-3)}
+  .order-card{
+    border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+    margin-bottom:14px;transition:border-color .2s;
+  }
+  .order-card:hover{border-color:#d5d9df}
+  .oc-head{
+    display:flex;align-items:center;gap:16px;padding:18px 22px;
+    background:var(--bg-2);border-bottom:1px solid var(--line-2);flex-wrap:wrap;
+  }
+  .oc-head .no{font-family:var(--mono);font-size:13px;letter-spacing:.04em}
+  .oc-head .dt{font-size:11.5px;color:var(--ink-3)}
+  .oc-head .sp{flex:1}
+  .badge{
+    font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.04em;
+  }
+  .badge.pending{background:#fdf6e9;color:#9a6b12}
+  .badge.paid{background:#eef4fe;color:#2b5ea8}
+  .badge.delivered{background:#eef8f2;color:#0b7a44}
+  .badge.cancelled{background:#f6f6f7;color:#8d939b}
+  .oc-body{padding:18px 22px}
+  .oc-item{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:13px}
+  .oc-item .n{flex:1;color:var(--ink-2)}
+  .oc-item .n b{color:var(--ink);font-weight:500}
+  .oc-item .n span{font-size:11.5px;color:var(--ink-3);margin-left:6px}
+  .oc-item .p{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .oc-foot{
+    padding:14px 22px;border-top:1px solid var(--line-2);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .oc-foot .tot{font-size:14px;font-weight:600}
+  .empty-acc{padding:70px 20px;text-align:center;color:var(--ink-3)}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"></header>
+
+<div class="wrap">
+  <div class="acc" id="acc">
+    <div style="padding:70px 0;text-align:center;color:var(--ink-3)">載入中…</div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+  UI.init('account');
+  var root = document.getElementById('acc');
+  var u = TT.currentUser();
+
+  if (!u) {
+    location.href = 'login.html?next=account.html';
+    return;
+  }
+
+  var STATUS = {
+    pending:   { t: '待付款', c: 'pending' },
+    paid:      { t: '已付款', c: 'paid' },
+    delivered: { t: '已交付', c: 'delivered' },
+    cancelled: { t: '已取消', c: 'cancelled' }
+  };
+
+  function fmtDate(s){
+    if (!s) return '';
+    var d = new Date(s);
+    return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
+  }
+
+  TT.myOrders().then(function(list){
+    list = list || [];
+    root.innerHTML =
+      '<div class="acc-head">' +
+        '<div>' +
+          '<h1>' + TT.esc(u.name || '我的帳號') + '</h1>' +
+          '<p>' + TT.esc(u.email) + '</p>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn ghost sm" id="logoutBtn">登出</button>' +
+          '<a class="btn sm" href="shop.html">繼續選購</a>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">' +
+        '<h2 style="font-size:14px;font-weight:600;margin:0">我的訂單 <span class="muted" style="font-weight:400;font-size:12px">(' + list.length + ')</span></h2>' +
+      '</div>' +
+      (list.length ? list.map(function(o){
+        var st = STATUS[o.status] || { t: o.status, c: 'cancelled' };
+        var items = Array.isArray(o.items) ? o.items : [];
+        return '<div class="order-card">' +
+          '<div class="oc-head">' +
+            '<span class="no">' + TT.esc(o.order_no) + '</span>' +
+            '<span class="dt">' + fmtDate(o.created_at) + '</span>' +
+            '<span class="sp"></span>' +
+            '<span class="badge ' + st.c + '">' + st.t + '</span>' +
+          '</div>' +
+          '<div class="oc-body">' +
+            items.map(function(i){
+              return '<div class="oc-item">' +
+                '<div class="n"><b>' + TT.esc(i.name) + '</b>' + (i.spec ? '<span>' + TT.esc(i.spec) + '</span>' : '') + ' <span>× ' + i.qty + '</span></div>' +
+                '<div class="p">' + TT.money(Number(i.price) * Number(i.qty)) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="oc-foot">' +
+            '<span class="tot">合計 ' + TT.money(o.total) + '</span>' +
+            '<a class="btn ghost sm" href="https://line.me/R/ti/p/' + TT.CFG.lineId + '" target="_blank" rel="noopener">用 LINE 詢問</a>' +
+          '</div>' +
+        '</div>';
+      }).join('') :
+      '<div class="empty-acc">' +
+        '<div style="font-size:32px;opacity:.25;margin-bottom:14px">◻</div>' +
+        '還沒有任何訂單<br><span style="font-size:12.5px">去挑一項服務試試</span>' +
+        '<div style="margin-top:24px"><a class="btn" href="shop.html">瀏覽商品</a></div>' +
+      '</div>');
+
+    document.getElementById('logoutBtn').addEventListener('click', function(){
+      TT.signOut();
+      location.href = 'index.html';
+    });
+  }).catch(function(e){
+    root.innerHTML = '<div class="acc-head"><div><h1>' + TT.esc(u.name || '我的帳號') + '</h1><p>' + TT.esc(u.email) + '</p></div>' +
+      '<button class="btn ghost sm" id="logoutBtn">登出</button></div>' +
+      '<div class="panel"><p style="margin:0;color:var(--err)">讀取訂單失敗：' + TT.esc(e.message) + '</p>' +
+      '<p class="muted" style="font-size:12.5px;margin:8px 0 0">若持續發生，請先登出再登入一次。</p></div>';
+    var lb = document.getElementById('logoutBtn');
+    if (lb) lb.addEventListener('click', function(){ TT.signOut(); location.href='index.html'; });
+  });
+})();
+</script>
+</body>
+</html>

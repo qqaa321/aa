@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>商品詳情 — Time Traveler</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .pd{padding:clamp(28px,4vw,48px) 0 clamp(48px,7vw,80px)}
+  .crumb{font-size:12px;color:var(--ink-3);margin-bottom:26px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .crumb a{color:var(--ink-3)}
+  .crumb a:hover{color:var(--ink)}
+  .crumb span{color:var(--ink-4)}
+
+  .pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:start}
+  @media(max-width:860px){.pd-grid{grid-template-columns:1fr}}
+
+  .pd-visual{
+    border:1px solid var(--line);border-radius:var(--r-lg);
+    aspect-ratio:1/0.86;background:linear-gradient(150deg,#f8f9fb,#eef0f3);
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    position:sticky;top:88px;
+  }
+  @media(max-width:860px){.pd-visual{position:static;aspect-ratio:4/3}}
+  .pd-visual .ph{font-size:30px;letter-spacing:.16em;color:#c4c9d0;text-transform:uppercase;font-weight:300}
+  .pd-visual img{width:100%;height:100%;object-fit:cover}
+
+  .pd-cat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+  .pd h1{margin:0 0 12px;font-size:clamp(24px,3.4vw,34px);font-weight:400;letter-spacing:-.022em;line-height:1.3}
+  .pd-sub{font-size:14px;color:var(--ink-2);line-height:1.8;margin:0 0 24px}
+
+  .pd-price{
+    display:flex;align-items:baseline;gap:10px;padding:20px 0;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:24px;
+  }
+  .pd-price .big{font-size:28px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .pd-price .unit{font-size:12.5px;color:var(--ink-3)}
+  .pd-price del{font-size:14px;color:var(--ink-4)}
+
+  .meta-rows{display:grid;gap:0;margin-bottom:24px}
+  .meta-row{display:flex;gap:16px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+  .meta-row dt{flex:0 0 78px;color:var(--ink-3);margin:0}
+  .meta-row dd{margin:0;color:var(--ink-2);flex:1}
+
+  .buy-row{display:flex;gap:10px;margin-bottom:14px}
+  .buy-row .qty{height:46px;border-radius:10px;margin:0;border-color:var(--line)}
+  .buy-row .qty button{width:34px;height:44px;font-size:15px}
+  .buy-row .qty span{min-width:38px;font-size:14px}
+  .buy-row .btn{flex:1;padding:14px}
+
+  .pd-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:20px}
+  .tag{font-size:11px;color:var(--ink-2);background:var(--bg-3);padding:4px 10px;border-radius:20px}
+
+  .desc{margin-top:clamp(40px,6vw,64px);padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line);max-width:760px}
+  .desc h2{font-size:15px;font-weight:600;margin:0 0 16px;letter-spacing:.02em}
+  .desc-body{font-size:14px;color:var(--ink-2);line-height:2;white-space:pre-wrap}
+  .notfound{padding:100px 20px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"></header>
+
+<div class="wrap">
+  <div class="pd" id="pd">
+    <div style="padding:80px 0;text-align:center;color:var(--ink-3)">載入中…</div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+  UI.init('product');
+  var id = TT.qs('id');
+  var box = document.getElementById('pd');
+  var cur = null, qty = 1;
+
+  if (!id) {
+    box.innerHTML = '<div class="notfound"><h1 style="font-weight:300">找不到商品</h1><p class="muted">網址缺少商品編號</p><a class="btn" href="shop.html">回商品列表</a></div>';
+    return;
+  }
+
+  TT.getProduct(id).then(function(p){
+    if (!p) {
+      box.innerHTML = '<div class="notfound"><h1 style="font-weight:300">商品不存在</h1><p class="muted">可能已下架</p><a class="btn" href="shop.html">回商品列表</a></div>';
+      return;
+    }
+    cur = p;
+    document.title = p.name + ' — Time Traveler';
+    var tags = Array.isArray(p.tags) ? p.tags : [];
+    var catName = (p.categories && p.categories.name) || '';
+
+    box.innerHTML =
+      '<div class="crumb">' +
+        '<a href="index.html">首頁</a><span>/</span>' +
+        '<a href="shop.html">商品</a>' +
+        (catName ? '<span>/</span><a href="shop.html?cat=' + encodeURIComponent(p.categories.slug) + '">' + TT.esc(catName) + '</a>' : '') +
+        '<span>/</span><span style="color:var(--ink-2)">' + TT.esc(p.name) + '</span>' +
+      '</div>' +
+      '<div class="pd-grid">' +
+        '<div class="pd-visual">' +
+          (p.cover_url ? '<img src="' + TT.esc(p.cover_url) + '" alt="' + TT.esc(p.name) + '">' : '<span class="ph">' + TT.esc(catName || 'ITEM') + '</span>') +
+        '</div>' +
+        '<div>' +
+          '<div class="pd-cat">' + TT.esc(catName) + '</div>' +
+          '<h1>' + TT.esc(p.name) + '</h1>' +
+          '<p class="pd-sub">' + TT.esc(p.subtitle || '') + '</p>' +
+          '<div class="pd-price">' +
+            '<span class="big">' + TT.money(p.price) + '</span>' +
+            '<span class="unit">/ ' + TT.esc(p.unit || '件') + '</span>' +
+            (p.compare_price && Number(p.compare_price) > Number(p.price) ? '<del>' + TT.money(p.compare_price) + '</del>' : '') +
+          '</div>' +
+          '<dl class="meta-rows">' +
+            '<div class="meta-row"><dt>交付方式</dt><dd>' + deliverText(p.delivery_type) + '</dd></div>' +
+            '<div class="meta-row"><dt>處理時間</dt><dd>' + (p.delivery_type === 'manual' ? '確認付款後 1–3 個工作日' : '付款後立即') + '</dd></div>' +
+            '<div class="meta-row"><dt>付款方式</dt><dd>匯款 / 約定方式（下單後聯繫確認）</dd></div>' +
+          '</dl>' +
+          '<div class="buy-row">' +
+            '<div class="qty">' +
+              '<button id="qMinus" aria-label="減少">−</button>' +
+              '<span id="qVal">1</span>' +
+              '<button id="qPlus" aria-label="增加">+</button>' +
+            '</div>' +
+            '<button class="btn" id="addBtn">加入購物車</button>' +
+          '</div>' +
+          '<button class="btn ghost wide" id="buyNow">直接結帳</button>' +
+          (tags.length ? '<div class="pd-tags">' + tags.map(function(t){return '<span class="tag">' + TT.esc(t) + '</span>'}).join('') + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+      (p.description ? '<div class="desc"><h2>服務說明</h2><div class="desc-body">' + TT.esc(p.description) + '</div></div>' : '');
+
+    var qEl = document.getElementById('qVal');
+    document.getElementById('qMinus').addEventListener('click', function(){
+      qty = Math.max(1, qty - 1); qEl.textContent = qty;
+    });
+    document.getElementById('qPlus').addEventListener('click', function(){
+      qty = Math.min(99, qty + 1); qEl.textContent = qty;
+    });
+    document.getElementById('addBtn').addEventListener('click', function(){
+      TT.addToCart(cur, qty, '');
+      TT.toast('已加入購物車', 'ok');
+      UI.openDrawer();
+    });
+    document.getElementById('buyNow').addEventListener('click', function(){
+      TT.addToCart(cur, qty, '');
+      location.href = 'checkout.html';
+    });
+  }).catch(function(e){
+    box.innerHTML = '<div class="notfound"><h1 style="font-weight:300">讀取失敗</h1><p class="muted">' + TT.esc(e.message) + '</p><a class="btn" href="shop.html">回商品列表</a></div>';
+  });
+
+  function deliverText(t){
+    if (t === 'instant') return '自動交付（付款後立即取得）';
+    if (t === 'file') return '檔案下載（付款後提供連結）';
+    return '人工交付（確認後由專人發送）';
+  }
+})();
+</script>
+</body>
+</html>

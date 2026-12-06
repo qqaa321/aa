@@ -1,0 +1,906 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Time Traveler — 開站設定表</title>
+<style>
+  :root{
+    --ink:#111214;
+    --ink-2:#5a5f66;
+    --ink-3:#8b9099;
+    --line:#e6e8eb;
+    --line-2:#f1f2f4;
+    --bg:#ffffff;
+    --bg-2:#fafbfc;
+    --accent:#111214;
+    --ok:#0f9d58;
+    --warn:#c9791b;
+    --err:#c0392b;
+    --radius:14px;
+    --font:"Inter","Helvetica Neue","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg-2);color:var(--ink);
+    font-family:var(--font);font-size:15px;line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px 120px}
+
+  /* ---------- 頂部 ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:saturate(180%) blur(14px);
+    -webkit-backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .head-in{max-width:820px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+  .logo{
+    font-size:13px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .logo small{display:block;font-size:9px;font-weight:400;letter-spacing:.16em;color:var(--ink-3);text-transform:none;margin-top:1px}
+  .progress-wrap{flex:1;display:flex;align-items:center;gap:10px}
+  .bar{flex:1;height:3px;background:var(--line-2);border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:3px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+  .pct{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+
+  /* ---------- 首屏 ---------- */
+  .hero{padding:56px 0 36px;text-align:center}
+  .hero h1{
+    margin:0 0 14px;font-size:clamp(26px,6vw,38px);font-weight:300;
+    letter-spacing:-.02em;line-height:1.25;
+  }
+  .hero h1 b{font-weight:600}
+  .hero p{margin:0 auto;max-width:520px;color:var(--ink-2);font-size:14px}
+  .hero .meta{
+    margin-top:22px;display:inline-flex;gap:18px;flex-wrap:wrap;justify-content:center;
+    font-size:11px;color:var(--ink-3);letter-spacing:.06em;
+  }
+  .hero .meta span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:inline-block}
+
+  /* ---------- 卡片 ---------- */
+  section.card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:16px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(17,18,20,.03);
+    transition:box-shadow .3s,border-color .3s;
+  }
+  section.card:focus-within{box-shadow:0 4px 24px rgba(17,18,20,.06);border-color:#d8dbe0}
+  .card-head{
+    display:flex;align-items:flex-start;gap:14px;
+    padding:20px 22px;cursor:pointer;user-select:none;
+  }
+  .num{
+    flex:0 0 26px;height:26px;border-radius:50%;
+    border:1px solid var(--line);display:grid;place-items:center;
+    font-size:11px;font-weight:600;color:var(--ink-3);
+    transition:all .3s;font-variant-numeric:tabular-nums;
+  }
+  section.card.done .num{background:var(--ink);border-color:var(--ink);color:#fff}
+  .card-title{flex:1;min-width:0}
+  .card-title h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.01em}
+  .card-title p{margin:3px 0 0;font-size:12.5px;color:var(--ink-3);line-height:1.6}
+  .chev{
+    flex:0 0 20px;color:var(--ink-3);transition:transform .3s;margin-top:3px;
+  }
+  section.card.open .chev{transform:rotate(180deg)}
+  .card-body{
+    display:none;padding:0 22px 24px;
+    animation:fadeIn .3s ease both;
+  }
+  section.card.open .card-body{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  /* ---------- 表單元件 ---------- */
+  .row{margin-bottom:20px}
+  .row:last-child{margin-bottom:0}
+  label.lb{display:block;font-size:12.5px;font-weight:600;margin-bottom:8px;letter-spacing:.01em}
+  label.lb em{font-style:normal;color:var(--err);margin-left:2px}
+  .hint{font-size:11.5px;color:var(--ink-3);margin-bottom:8px;line-height:1.6}
+
+  input[type=text],input[type=email],input[type=url],input[type=password],input[type=number],textarea,select{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:9px;
+    font-family:var(--font);font-size:14px;color:var(--ink);background:#fff;
+    transition:border-color .2s,box-shadow .2s;appearance:none;
+  }
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%238b9099' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(17,18,20,.06)}
+  input::placeholder,textarea::placeholder{color:#b4b8be}
+  textarea{resize:vertical;min-height:78px;line-height:1.65}
+
+  /* 選項卡片 */
+  .opts{display:grid;gap:8px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  @media(max-width:520px){.opts.two{grid-template-columns:1fr}}
+  .opt{
+    position:relative;display:flex;gap:11px;align-items:flex-start;
+    padding:13px 15px;border:1px solid var(--line);border-radius:10px;
+    cursor:pointer;transition:all .18s;background:#fff;
+  }
+  .opt:hover{border-color:#cdd1d7;background:#fcfcfd}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt .box{
+    flex:0 0 17px;height:17px;border:1.5px solid #c8ccd2;border-radius:5px;
+    margin-top:1px;transition:all .18s;display:grid;place-items:center;
+  }
+  .opt .box.radio{border-radius:50%}
+  .opt input:checked + .box{background:var(--ink);border-color:var(--ink)}
+  .opt input:checked + .box::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+  .opt input:checked + .box.chk::after{
+    content:"";width:9px;height:5px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;
+    transform:rotate(-45deg) translate(1px,-1px);border-radius:0;background:none;
+  }
+  .opt input:checked ~ .txt{color:var(--ink)}
+  .opt:has(input:checked){border-color:var(--ink);background:#fff;box-shadow:0 0 0 1px var(--ink) inset}
+  .opt .txt{flex:1;min-width:0}
+  .opt .txt b{display:block;font-size:13.5px;font-weight:600;margin-bottom:2px}
+  .opt .txt span{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.55}
+
+  /* 商品清單 */
+  .sku-list{display:grid;gap:8px;margin-top:4px}
+  .sku{
+    display:flex;gap:12px;align-items:center;padding:12px 14px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;transition:all .18s;
+  }
+  .sku:has(input:checked){border-color:var(--ink);background:#fdfdfe}
+  .sku .info{flex:1;min-width:0}
+  .sku .info b{display:block;font-size:13px;font-weight:600}
+  .sku .info span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px;line-height:1.5}
+  .sku .price{
+    font-size:12px;font-weight:600;color:var(--ink-2);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+    padding-left:10px;border-left:1px solid var(--line-2);
+  }
+
+  /* 分組標題 */
+  .group-lb{
+    font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-3);margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2);
+    display:flex;align-items:center;gap:8px;
+  }
+  .group-lb:first-child{margin-top:0}
+  .group-lb .n{
+    font-size:9.5px;background:var(--line-2);color:var(--ink-3);
+    padding:1px 6px;border-radius:20px;letter-spacing:.04em;font-weight:600;
+  }
+
+  /* 憑證輸入 */
+  .cred{
+    display:flex;gap:10px;align-items:flex-start;
+    padding:13px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;background:#fff;
+    transition:border-color .2s;
+  }
+  .cred:focus-within{border-color:var(--ink)}
+  .cred .ico{
+    flex:0 0 26px;height:26px;border-radius:7px;background:var(--line-2);
+    display:grid;place-items:center;font-size:11px;margin-top:1px;
+  }
+  .cred .fg{flex:1;min-width:0}
+  .cred .fg label{display:block;font-size:11.5px;font-weight:600;margin-bottom:4px}
+  .cred .fg input{
+    padding:0;border:none;border-radius:0;font-size:13px;background:transparent;
+  }
+  .cred .fg input:focus{box-shadow:none}
+  .cred .fg .st{font-size:10.5px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+  .cred .fg .st.ok{color:var(--ok)}
+  .cred .fg .st.warn{color:var(--warn)}
+
+  /* 按鈕 */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;border-radius:10px;border:1px solid var(--ink);
+    background:var(--ink);color:#fff;font-family:var(--font);font-size:13.5px;
+    font-weight:600;letter-spacing:.02em;cursor:pointer;transition:all .2s;
+  }
+  .btn:hover{opacity:.86;transform:translateY(-1px)}
+  .btn:active{transform:none}
+  .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--ink);opacity:1}
+  .btn.sm{padding:8px 14px;font-size:12px;border-radius:8px}
+  .btn.wide{width:100%}
+
+  /* 底部固定條 */
+  .foot{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));
+  }
+  .foot-in{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .foot .stat{flex:1;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+  .foot .stat b{color:var(--ink);font-weight:600}
+
+  /* 輸出區 */
+  .out{
+    background:#0f1113;color:#d8dde4;border-radius:12px;padding:18px;margin-top:16px;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;line-height:1.75;
+    white-space:pre-wrap;word-break:break-all;max-height:340px;overflow:auto;
+    display:none;border:1px solid #1f2429;
+  }
+  .out.show{display:block}
+  .out .k{color:#7fb3ff}
+  .out .s{color:#9cd67d}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:88px;transform:translate(-50%,20px);
+    background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;
+    font-size:12.5px;font-weight:500;opacity:0;pointer-events:none;
+    transition:all .3s;z-index:100;white-space:nowrap;max-width:90vw;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .note{
+    background:#fffbf2;border:1px solid #f0e3cd;border-radius:10px;
+    padding:12px 14px;font-size:12px;color:#8a6a2f;line-height:1.7;margin-bottom:18px;
+  }
+  .note b{color:#6d511f}
+  .note.cool{background:#f4f8ff;border-color:#d8e5f7;color:#3d5f8f}
+  .note.cool b{color:#2a4a75}
+
+  ::selection{background:#111214;color:#fff}
+  @media(max-width:520px){
+    .wrap{padding:0 16px 130px}
+    .card-head{padding:17px 17px}
+    .card-body{padding:0 17px 20px}
+    .hero{padding:38px 0 26px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="logo">Time Traveler<small>開站設定表</small></div>
+    <div class="progress-wrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="pct" id="pct">0%</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>把這張表填完<br><b>網站就能開工</b></h1>
+    <p>全部 7 段，大約 6 分鐘。能不填的先跳過，之後在後台都能改。</p>
+    <div class="meta">
+      <span><i class="dot"></i>自動儲存</span>
+      <span>不需要登入</span>
+      <span>填完按底部按鈕</span>
+    </div>
+  </div>
+
+  <!-- ============ 1 品牌 ============ -->
+  <section class="card" data-sec="1">
+    <div class="card-head" onclick="toggle(this)">
+      <div class="num">1</div>
+      <div class="card-title">
+        <h2>品牌基本資料</h2>
+        <p>網站標題、頁尾、通知訊息都會用到</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <label class="lb">品牌名稱 <em>*</em></label>
+        <input type="text" id="brandName" value="Time Traveler" placeholder="例如 Time Traveler" />
+      </div>
+      <div class="row">
+        <label class="lb">一句話介紹你自己</label>
+        <div class="hint">放在首頁大標下面，一句話講清楚你幫客人解決什麼</div>
+        <textarea id="tagline" placeholder="例如：專營軟體帳號、成品號、會員代辦與網站建置，全程人工協助。"></textarea>
+      </div>
+      <div class="row">
+        <label class="lb">聯絡方式（顯示在頁尾）</label>
+        <input type="text" id="contact" placeholder="LINE ID / Email / Telegram，例如 @timetraveler" />
+      </div>
+      <div class="row">
+        <label class="lb">網站要放在哪個網址</label>
+        <div class="hint">免費版會是 <code>qqaa321.github.io/aa</code>，有網域可以之後再綁</div>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="domain" value="github" checked><i class="box radio"></i><div class="txt"><b>用 GitHub 免費網址</b><span>qqaa321.github.io/aa</span></div></label>
+          <label class="opt"><input type="radio" name="domain" value="custom"><i class="box radio"></i><div class="txt"><b>我已經有網域</b><span>下面填寫，例如 timetraveler.com</span></div></label>
+        </div>
+        <input type="text" id="customDomain" placeholder="你的網域" style="margin-top:9px;display:none" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 服務項目 ============ -->
+  <section class="card" data-sec="2">
+    <div class="card-head" onclick="toggle(this)">
+      <div class="num">2</div>
+      <div class="card-title">
+        <h2>你要賣哪幾類服務</h2>
+        <p>勾選要上架的類別，我會建好對應商品（含價格），你之後可自由增減</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="note cool">
+        <b>下面每項都已經配好建議價格。</b>全部先勾起來也可以，之後在後台把不要的下架就好。
+      </div>
+
+      <div class="group-lb"><span class="n">A</span>帳號與驗證</div>
+      <div class="sku-list">
+        <label class="sku"><input type="checkbox" class="pick" data-sku="reg" checked><div class="info"><b>帳號註冊代辦</b><span>協助註冊國外平台帳號、填資料、處理驗證信</span></div><div class="price">NT$ 300 起</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="verify" checked><div class="info"><b>身分 / 手機驗證協助</b><span>簡訊驗證、實名認證流程陪同處理</span></div><div class="price">NT$ 400 起</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="unlock" checked><div class="info"><b>帳號解鎖 / 申訴</b><span>被鎖、被停權、需要寫申訴信的處理</span></div><div class="price">NT$ 800 起</div></label>
+      </div>
+
+      <div class="group-lb"><span class="n">B</span>成品號（現成帳號）</div>
+      <div class="sku-list">
+        <label class="sku"><input type="checkbox" class="pick" data-sku="app" checked><div class="info"><b>軟體 / App 帳號</b><span>已註冊好的成品帳號，含帳密交付</span></div><div class="price">NT$ 150 起</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="game" checked><div class="info"><b>遊戲起始號 / 首抽號</b><span>指定遊戲、指定角色或資源量的起始帳號</span></div><div class="price">NT$ 250 起</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="rebind" checked><div class="info"><b>換綁服務</b><span>帳號換綁手機 / Email / 裝置</span></div><div class="price">NT$ 350 起</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="member" checked><div class="info"><b>會員 / 訂閱開通</b><span>協助開通平台會員、訂閱方案代付</span></div><div class="price">NT$ 200 起</div></label>
+      </div>
+
+      <div class="group-lb"><span class="n">C</span>代購</div>
+      <div class="sku-list">
+        <label class="sku"><input type="checkbox" class="pick" data-sku="buy" checked><div class="info"><b>代購服務</b><span>海外平台、限定商品、需要當地付款方式的品項</span></div><div class="price">商品價 + 10%</div></label>
+      </div>
+
+      <div class="group-lb"><span class="n">D</span>網站與 App 建置</div>
+      <div class="sku-list">
+        <label class="sku"><input type="checkbox" class="pick" data-sku="site" checked><div class="info"><b>靜態網站建置</b><span>形象頁、作品集、活動頁，含手機版</span></div><div class="price">NT$ 3,000 起</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="fullstack" checked><div class="info"><b>全棧網站 / 電商站</b><span>含資料庫、會員、訂單後台、金流</span></div><div class="price">NT$ 12,000 起</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="appdev" checked><div class="info"><b>App 製作</b><span>iOS / Android 應用程式開發</span></div><div class="price">NT$ 25,000 起</div></label>
+      </div>
+
+      <div class="group-lb"><span class="n">E</span>數據與流量</div>
+      <div class="sku-list">
+        <label class="sku"><input type="checkbox" class="pick" data-sku="fans" checked><div class="info"><b>粉絲數成長</b><span>指定平台（IG / TikTok / YouTube）</span></div><div class="price">NT$ 500 / 千</div></label>
+        <label class="sku"><input type="checkbox" class="pick" data-sku="views" checked><div class="info"><b>觀看次數 / 播放量</b><span>影片、貼文、直播觀看數</span></div><div class="price">NT$ 300 / 萬</div></label>
+      </div>
+
+      <div class="row" style="margin-top:22px">
+        <label class="lb">還有其他服務要加？</label>
+        <div class="hint">一行一個，格式：服務名稱 | 價格。我建站時會直接幫你建上去</div>
+        <textarea id="extraSku" placeholder="例如：
+Discord 伺服器架設 | NT$ 2,500
+短影音剪輯 | NT$ 800 / 支"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 金流 ============ -->
+  <section class="card" data-sec="3">
+    <div class="card-head" onclick="toggle(this)">
+      <div class="num">3</div>
+      <div class="card-title">
+        <h2>客人怎麼付錢</h2>
+        <p>第一版建議先人工對帳，最省事也最不會卡</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="note">
+        <b>為什麼建議選「人工對帳」？</b>串接金流 API 需要公司統編或實名驗證，光審核就要一週。先用轉帳 + 你手動確認，今天就能開始收單。
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="pay" value="manual" checked><i class="box radio"></i><div class="txt"><b>人工對帳（推薦）</b><span>客人下單 → 匯款 → 你確認 → 你按「已付款」→ 系統發下載連結 / 帳密</span></div></label>
+        <label class="opt"><input type="radio" name="pay" value="ecpay"><i class="box radio"></i><div class="txt"><b>綠界科技 ECPay</b><span>信用卡、ATM、超商代碼。需要公司統編或個人賣家實名</span></div></label>
+        <label class="opt"><input type="radio" name="pay" value="newebpay"><i class="box radio"></i><div class="txt"><b>藍新 NewebPay</b><span>同上，需實名驗證</span></div></label>
+        <label class="opt"><input type="radio" name="pay" value="later"><i class="box radio"></i><div class="txt"><b>先不收款，只留聯絡</b><span>網站只當作品集 + 詢價表，實際交易走 LINE</span></div></label>
+      </div>
+      <div class="row" style="margin-top:20px">
+        <label class="lb">收款帳戶資訊（人工對帳才需填）</label>
+        <div class="hint">會顯示在結帳完成頁，讓客人知道匯到哪</div>
+        <textarea id="payInfo" placeholder="例如：
+銀行：台新銀行 812
+帳號：0123-4567-8901
+戶名：王小明"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 會員 ============ -->
+  <section class="card" data-sec="4">
+    <div class="card-head" onclick="toggle(this)">
+      <div class="num">4</div>
+      <div class="card-title">
+        <h2>會員功能</h2>
+        <p>你前面說要會員註冊，這裡確認細節</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="opts">
+        <label class="opt"><input type="radio" name="member" value="email" checked><i class="box radio"></i><div class="txt"><b>Email + 密碼註冊</b><span>客人自己註冊，登入後看購買紀錄與下載連結</span></div></label>
+        <label class="opt"><input type="radio" name="member" value="line"><i class="box radio"></i><div class="txt"><b>LINE 快速登入</b><span>用 LINE 帳號一鍵登入，不用記密碼（需另外設定）</span></div></label>
+        <label class="opt"><input type="radio" name="member" value="both"><i class="box radio"></i><div class="txt"><b>兩種都要</b><span>Email 註冊 + LINE 登入並行</span></div></label>
+        <label class="opt"><input type="radio" name="member" value="none"><i class="box radio"></i><div class="txt"><b>不要會員</b><span>填 Email 直接買，最快上線</span></div></label>
+      </div>
+      <div class="row" style="margin-top:20px">
+        <label class="lb">會員可以看到什麼？</label>
+        <div class="opts two">
+          <label class="opt"><input type="checkbox" class="pick" data-lg="orders" checked><i class="box chk"></i><div class="txt"><b>我的訂單</b><span>購買紀錄</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-lg="download" checked><i class="box chk"></i><div class="txt"><b>下載中心</b><span>已購檔案的連結</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-lg="wishlist"><i class="box chk"></i><div class="txt"><b>收藏清單</b><span>想買的先存起來</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-lg="coupon"><i class="box chk"></i><div class="txt"><b>優惠券</b><span>回購折扣</span></div></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 視覺 ============ -->
+  <section class="card" data-sec="5">
+    <div class="card-head" onclick="toggle(this)">
+      <div class="num">5</div>
+      <div class="card-title">
+        <h2>網站長相</h2>
+        <p>你選了極簡白，這裡微調細節</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <label class="lb">首頁主要區塊（可多選，順序之後能拖）</label>
+        <div class="opts two">
+          <label class="opt"><input type="checkbox" class="pick" data-blk="hero" checked><i class="box chk"></i><div class="txt"><b>首屏大標</b><span>品牌名 + 一句話</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-blk="why" checked><i class="box chk"></i><div class="txt"><b>安心保證</b><span>為什麼選你</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-blk="services" checked><i class="box chk"></i><div class="txt"><b>服務分類</b><span>六大類卡片</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-blk="hot" checked><i class="box chk"></i><div class="txt"><b>熱門商品</b><span>暢銷排行</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-blk="flow" checked><i class="box chk"></i><div class="txt"><b>交易流程</b><span>四步驟圖</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-blk="faq" checked><i class="box chk"></i><div class="txt"><b>常見問題</b><span>FAQ 摺疊</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-blk="review"><i class="box chk"></i><div class="txt"><b>客戶評價</b><span>好評牆</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-blk="contact" checked><i class="box chk"></i><div class="txt"><b>詢價 / 聯絡表單</b><span>留下需求</span></div></label>
+        </div>
+      </div>
+      <div class="row">
+        <label class="lb">強調色</label>
+        <div class="hint">極簡白風格通常用黑色，也可以挑一個當點綴（按鈕、標籤）</div>
+        <div class="opts two">
+          <label class="opt"><input type="radio" name="accent" value="#111214" checked><i class="box radio"></i><div class="txt"><b>墨黑（最安全）</b><span>純黑白灰</span></div></label>
+          <label class="opt"><input type="radio" name="accent" value="#1f4e5f"><i class="box radio"></i><div class="txt"><b>深海藍</b><span>專業信任感</span></div></label>
+          <label class="opt"><input type="radio" name="accent" value="#7a5c3e"><i class="box radio"></i><div class="txt"><b>駝色</b><span>溫暖質感</span></div></label>
+          <label class="opt"><input type="radio" name="accent" value="#3f6b4a"><i class="box radio"></i><div class="txt"><b>森林綠</b><span>穩重可靠</span></div></label>
+        </div>
+      </div>
+      <div class="row">
+        <label class="lb">字體感覺</label>
+        <div class="opts two">
+          <label class="opt"><input type="radio" name="font" value="sans" checked><i class="box radio"></i><div class="txt"><b>乾淨無襯線</b><span>Inter / 思源黑體，現代感</span></div></label>
+          <label class="opt"><input type="radio" name="font" value="serif"><i class="box radio"></i><div class="txt"><b>襯線標題</b><span>標題用宋體，內文黑體，有質感</span></div></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 通知 ============ -->
+  <section class="card" data-sec="6">
+    <div class="card-head" onclick="toggle(this)">
+      <div class="num">6</div>
+      <div class="card-title">
+        <h2>新訂單通知</h2>
+        <p>有新訂單時，LINE 會推播到你手機</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <label class="lb">要用哪個 LINE 機器人推播</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="lineBot" value="reuse" checked><i class="box radio"></i><div class="txt"><b>沿用舊的 314green</b><span>@898vpmwu，我這邊已有它的 token，可立刻接通</span></div></label>
+          <label class="opt"><input type="radio" name="lineBot" value="new"><i class="box radio"></i><div class="txt"><b>建一個新的（Time Traveler 專屬）</b><span>你會需要多花 10 分鐘建 channel</span></div></label>
+        </div>
+      </div>
+      <div class="row">
+        <label class="lb">你的 LINE User ID</label>
+        <div class="hint">不確定就留空，我教你怎麼取得（加機器人好友後傳 <code>id</code>）</div>
+        <input type="text" id="lineUid" placeholder="U 開頭的一串英數字" />
+      </div>
+      <div class="row">
+        <label class="lb">通知要在什麼時候發</label>
+        <div class="opts two">
+          <label class="opt"><input type="checkbox" class="pick" data-noti="order" checked><i class="box chk"></i><div class="txt"><b>新訂單</b><span>客人送出訂單時</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-noti="inquiry" checked><i class="box chk"></i><div class="txt"><b>詢價訊息</b><span>填聯絡表單時</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-noti="member" checked><i class="box chk"></i><div class="txt"><b>新會員註冊</b><span>有人註冊帳號時</span></div></label>
+          <label class="opt"><input type="checkbox" class="pick" data-noti="paid"><i class="box chk"></i><div class="txt"><b>客人標記已付款</b><span>需接金流才有</span></div></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 憑證 ============ -->
+  <section class="card" data-sec="7">
+    <div class="card-head" onclick="toggle(this)">
+      <div class="num">7</div>
+      <div class="card-title">
+        <h2>要把哪些鑰匙給我</h2>
+        <p>貼在這裡會自動整理成一段，你複製給我就好</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="cred">
+        <div class="ico">GH</div>
+        <div class="fg">
+          <label>GitHub Personal Access Token</label>
+          <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxx" autocomplete="off" />
+          <div class="st">取得：github.com/settings/tokens/new → 勾 <b>repo</b> → 產生</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="ico">GH</div>
+        <div class="fg">
+          <label>GitHub 使用者名稱</label>
+          <input type="text" id="ghUser" value="qqaa321" />
+          <div class="st">用來推程式碼的帳號</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="ico">GH</div>
+        <div class="fg">
+          <label>倉庫名稱</label>
+          <input type="text" id="ghRepo" value="aa" />
+          <div class="st">網站程式碼放這裡</div>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="cred">
+        <div class="ico">SB</div>
+        <div class="fg">
+          <label>Supabase Project URL</label>
+          <input type="text" id="sbUrl" value="https://mddclulpbknmksilsqmt.supabase.co" />
+          <div class="st ok">✓ 已填入你給的</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="ico">SB</div>
+        <div class="fg">
+          <label>Supabase Publishable Key</label>
+          <input type="password" id="sbKey" value="sb_publishable_S3_jKgWGr1laGp7AH8somg_j6H5dKRp" autocomplete="off" />
+          <div class="st ok">✓ 已填入你給的</div>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="cred">
+        <div class="ico">CF</div>
+        <div class="fg">
+          <label>Cloudflare API Token</label>
+          <input type="password" id="cfToken" placeholder="cfut_xxxxxxxxxxxxxxxx" autocomplete="off" />
+          <div class="st warn">取得：dash.cloudflare.com/profile/api-tokens → 選 Edit Cloudflare Workers 範本</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="ico">CF</div>
+        <div class="fg">
+          <label>Cloudflare 帳號 ID</label>
+          <input type="text" id="cfAccount" placeholder="32 位英數字" />
+          <div class="st">在 dashboard 網址裡 /accounts/ 後面那串</div>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="cred">
+        <div class="ico">LN</div>
+        <div class="fg">
+          <label>LINE Channel Secret</label>
+          <input type="password" id="lnSecret" placeholder="32 位十六進位" autocomplete="off" />
+          <div class="st">Developers → Basic settings → Channel secret → Show</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="ico">LN</div>
+        <div class="fg">
+          <label>LINE Channel Access Token</label>
+          <input type="password" id="lnToken" placeholder="很長一串，用複製按鈕" autocomplete="off" />
+          <div class="st">Messaging API → Channel access token → Issue</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 輸出 -->
+  <div class="out" id="out"></div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+    <button class="btn ghost" onclick="buildOut()">預覽要貼給 AI 的內容</button>
+    <button class="btn ghost" onclick="copyOut()">複製</button>
+    <button class="btn ghost" onclick="downloadOut()">下載 .txt</button>
+    <button class="btn ghost" onclick="resetAll()">清空重填</button>
+  </div>
+
+</div>
+
+<div class="foot">
+  <div class="foot-in">
+    <div class="stat"><b id="doneCount">0</b> / 7 段已填</div>
+    <button class="btn" onclick="buildOut();document.getElementById('out').scrollIntoView({block:'center'})">產生設定</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var KEY='tt_setup_v1';
+  var SEC=7;
+
+  /* ---------- 展開收合 ---------- */
+  window.toggle=function(head){
+    var card=head.parentElement;
+    var open=card.classList.contains('open');
+    // 一次只開一個
+    document.querySelectorAll('section.card.open').forEach(function(c){if(c!==card)c.classList.remove('open')});
+    card.classList.toggle('open',!open);
+    if(!open){
+      setTimeout(function(){
+        var y=card.getBoundingClientRect().top+window.scrollY-70;
+        window.scrollTo({top:y,behavior:'smooth'});
+      },60);
+    }
+  };
+
+  /* ---------- 收集資料 ---------- */
+  function collect(){
+    var g=function(id){var e=document.getElementById(id);return e?e.value.trim():''};
+    var r=function(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''};
+    var picks=function(cls,attr){
+      return Array.prototype.map.call(document.querySelectorAll('input[type=checkbox].'+cls+':checked'),
+        function(e){return e.getAttribute(attr)});
+    };
+    var checkedVals=function(name){
+      return Array.prototype.map.call(document.querySelectorAll('input[name="'+name+'"]:checked'),
+        function(e){return e.value});
+    };
+    return {
+      brand:g('brandName'), tagline:g('tagline'), contact:g('contact'),
+      domain:r('domain'), customDomain:g('customDomain'),
+      skus:picks('pick','data-sku'), extraSku:g('extraSku'),
+      pay:r('pay'), payInfo:g('payInfo'),
+      member:r('member'), memberFeat:checkedVals('lg'),
+      blocks:picks('pick','data-blk'), accent:r('accent'), font:r('font'),
+      lineBot:r('lineBot'), lineUid:g('lineUid'), noti:checkedVals('noti'),
+      ghToken:g('ghToken'), ghUser:g('ghUser'), ghRepo:g('ghRepo'),
+      sbUrl:g('sbUrl'), sbKey:g('sbKey'),
+      cfToken:g('cfToken'), cfAccount:g('cfAccount'),
+      lnSecret:g('lnSecret'), lnToken:g('lnToken'),
+      savedAt:new Date().toISOString()
+    };
+  }
+
+  /* ---------- 進度 ---------- */
+  var SKU_LABEL={
+    reg:'帳號註冊代辦', verify:'身分/手機驗證協助', unlock:'帳號解鎖/申訴',
+    app:'軟體/App 帳號', game:'遊戲起始號', rebind:'換綁服務', member:'會員/訂閱開通',
+    buy:'代購服務',
+    site:'靜態網站建置', fullstack:'全棧網站/電商站', appdev:'App 製作',
+    fans:'粉絲數成長', views:'觀看次數'
+  };
+  var LG_LABEL={orders:'我的訂單',download:'下載中心',wishlist:'收藏清單',coupon:'優惠券'};
+  var BLK_LABEL={hero:'首屏大標',why:'安心保證',services:'服務分類',hot:'熱門商品',flow:'交易流程',faq:'常見問題',review:'客戶評價',contact:'詢價表單'};
+  var NOTI_LABEL={order:'新訂單',inquiry:'詢價訊息',member:'新會員註冊',paid:'標記已付款'};
+  var PAY_LABEL={manual:'人工對帳',ecpay:'綠界 ECPay',newebpay:'藍新 NewebPay',later:'不收款，只留聯絡'};
+  var MEMBER_LABEL={email:'Email+密碼註冊',line:'LINE 快速登入',both:'兩種都要',none:'不要會員'};
+  var FONT_LABEL={sans:'乾淨無襯線',serif:'襯線標題'};
+  var LINEBOT_LABEL={reuse:'沿用 314green（@898vpmwu）',new:'新建 Time Traveler 專屬'};
+  var ACCENT_LABEL={'#111214':'墨黑','#1f4e5f':'深海藍','#7a5c3e':'駝色','#3f6b4a':'森林綠'};
+
+  function map(list,dict){return list.map(function(x){return dict[x]||x}).join('、')||'（未選）'}
+
+  function progress(){
+    var d=collect();
+    var filled=0;
+    if(d.brand&&d.tagline)filled++;                    // 1
+    if(d.skus.length>0||d.extraSku)filled++;           // 2
+    if(d.pay)filled++;                                 // 3
+    if(d.member)filled++;                              // 4
+    if(d.blocks.length>0)filled++;                     // 5
+    if(d.lineBot&&d.lineUid)filled++;                  // 6
+    if(d.ghToken&&d.cfToken)filled++;                  // 7
+
+    var pct=Math.round(filled/SEC*100);
+    document.getElementById('barFill').style.width=pct+'%';
+    document.getElementById('pct').textContent=pct+'%';
+    document.getElementById('doneCount').textContent=filled;
+
+    document.querySelectorAll('section.card').forEach(function(c){
+      var n=parseInt(c.getAttribute('data-sec'),10);
+      var ok=[0,
+        d.brand&&d.tagline,
+        d.skus.length>0||d.extraSku,
+        !!d.pay,
+        !!d.member,
+        d.blocks.length>0,
+        d.lineBot&&d.lineUid,
+        d.ghToken&&d.cfToken
+      ][n];
+      c.classList.toggle('done',!!ok);
+    });
+  }
+
+  /* ---------- 產生輸出 ---------- */
+  window.buildOut=function(){
+    var d=collect();
+    var L=[];
+    L.push('【Time Traveler 開站設定】');
+    L.push('產生時間：'+new Date().toLocaleString('zh-TW'));
+    L.push('');
+    L.push('══════ 1. 品牌 ══════');
+    L.push('品牌名稱：'+(d.brand||'（未填）'));
+    L.push('一句話介紹：'+(d.tagline||'（未填）'));
+    L.push('聯絡方式：'+(d.contact||'（未填）'));
+    L.push('網址需求：'+(d.domain==='custom'?'自有網域 '+(d.customDomain||'（未填）'):'GitHub Pages 免費網址'));
+    L.push('');
+    L.push('══════ 2. 服務項目 ══════');
+    L.push('要上架：'+map(d.skus,SKU_LABEL));
+    if(d.extraSku){L.push('自訂新增：');L.push(d.extraSku)}
+    L.push('');
+    L.push('══════ 3. 金流 ══════');
+    L.push('方式：'+(PAY_LABEL[d.pay]||'（未選）'));
+    if(d.payInfo){L.push('收款資訊：');L.push(d.payInfo)}
+    L.push('');
+    L.push('══════ 4. 會員 ══════');
+    L.push('登入方式：'+(MEMBER_LABEL[d.member]||'（未選）'));
+    L.push('會員可見：'+map(d.memberFeat,LG_LABEL));
+    L.push('');
+    L.push('══════ 5. 視覺 ══════');
+    L.push('首頁區塊：'+map(d.blocks,BLK_LABEL));
+    L.push('強調色：'+(ACCENT_LABEL[d.accent]||d.accent));
+    L.push('字體：'+(FONT_LABEL[d.font]||'（未選）'));
+    L.push('');
+    L.push('══════ 6. 通知 ══════');
+    L.push('LINE 機器人：'+(LINEBOT_LABEL[d.lineBot]||'（未選）'));
+    L.push('我的 userId：'+(d.lineUid||'（未填，需協助取得）'));
+    L.push('通知時機：'+map(d.noti,NOTI_LABEL));
+    L.push('');
+    L.push('══════ 7. 憑證 ══════');
+    L.push('GitHub Token：'+(d.ghToken||'（未填）'));
+    L.push('GitHub 帳號：'+(d.ghUser||'（未填）'));
+    L.push('倉庫名稱：'+(d.ghRepo||'（未填）'));
+    L.push('');
+    L.push('Supabase URL：'+(d.sbUrl||'（未填）'));
+    L.push('Supabase Key：'+(d.sbKey||'（未填）'));
+    L.push('');
+    L.push('Cloudflare Token：'+(d.cfToken||'（未填）'));
+    L.push('Cloudflare Account ID：'+(d.cfAccount||'（未填）'));
+    L.push('');
+    L.push('LINE Channel Secret：'+(d.lnSecret||'（未填）'));
+    L.push('LINE Access Token：'+(d.lnToken||'（未填）'));
+    L.push('');
+    L.push('══════ 已填 {0}/{1} 段 ══════'.replace('{0}',progressCount()).replace('{1}',SEC));
+
+    var txt=L.join('\n');
+    var box=document.getElementById('out');
+    // 簡單上色
+    box.innerHTML=txt.replace(/═+[^═]+═+/g,function(m){return '<span class="k">'+m+'</span>'})
+                     .replace(/(ghp_|cfut_|sb_publishable_)[^\n]+/g,function(m){return '<span class="s">'+m+'</span>'});
+    box.classList.add('show');
+    toast('已產生，可複製或下載');
+    return txt;
+  };
+
+  function progressCount(){
+    var d=collect(),f=0;
+    if(d.brand&&d.tagline)f++;
+    if(d.skus.length>0||d.extraSku)f++;
+    if(d.pay)f++;
+    if(d.member)f++;
+    if(d.blocks.length>0)f++;
+    if(d.lineBot&&d.lineUid)f++;
+    if(d.ghToken&&d.cfToken)f++;
+    return f;
+  }
+
+  window.copyOut=function(){
+    var box=document.getElementById('out');
+    if(!box.classList.contains('show'))buildOut();
+    var txt=collectTxt();
+    navigator.clipboard.writeText(txt).then(function(){toast('已複製，貼給 AI 即可')})
+      .catch(function(){
+        // fallback
+        var ta=document.createElement('textarea');
+        ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy');toast('已複製')}catch(e){toast('複製失敗，請手動選取')}
+        document.body.removeChild(ta);
+      });
+  };
+
+  function collectTxt(){
+    var el=document.getElementById('out');
+    return el.textContent;
+  }
+
+  window.downloadOut=function(){
+    var txt=collectTxt()||buildOut();
+    var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='TimeTraveler_設定_'+new Date().toISOString().slice(0,10)+'.txt';
+    a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    toast('已下載');
+  };
+
+  window.resetAll=function(){
+    if(!confirm('確定要清空所有已填內容？'))return;
+    try{localStorage.removeItem(KEY)}catch(e){}
+    location.reload();
+  };
+
+  /* ---------- Toast ---------- */
+  var tT;
+  function toast(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(tT);
+    tT=setTimeout(function(){t.classList.remove('show')},2200);
+  }
+  window.toast=toast;
+
+  /* ---------- 自動儲存 ---------- */
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}
+  }
+  function restore(){
+    var raw=null;
+    try{raw=localStorage.getItem(KEY)}catch(e){}
+    if(!raw)return;
+    var d;try{d=JSON.parse(raw)}catch(e){return}
+    var set=function(id,v){var e=document.getElementById(id);if(e&&v!=null)e.value=v};
+    set('brandName',d.brand);set('tagline',d.tagline);set('contact',d.contact);
+    set('customDomain',d.customDomain);set('extraSku',d.extraSku);
+    set('payInfo',d.payInfo);set('lineUid',d.lineUid);
+    set('ghToken',d.ghToken);set('ghUser',d.ghUser);set('ghRepo',d.ghRepo);
+    set('sbUrl',d.sbUrl);set('sbKey',d.sbKey);
+    set('cfToken',d.cfToken);set('cfAccount',d.cfAccount);
+    set('lnSecret',d.lnSecret);set('lnToken',d.lnToken);
+
+    var checkRadio=function(n,v){
+      if(!v)return;
+      var e=document.querySelector('input[name="'+n+'"][value="'+v+'"]');
+      if(e)e.checked=true;
+    };
+    checkRadio('domain',d.domain);checkRadio('pay',d.pay);
+    checkRadio('member',d.member);checkRadio('accent',d.accent);
+    checkRadio('font',d.font);checkRadio('lineBot',d.lineBot);
+
+    var checkBoxes=function(cls,attr,arr){
+      if(!arr)return;
+      document.querySelectorAll('input[type=checkbox].'+cls).forEach(function(e){
+        e.checked=arr.indexOf(e.getAttribute(attr))>-1;
+      });
+    };
+    checkBoxes('pick','data-sku',d.skus);
+    checkBoxes('pick','data-blk',d.blocks);
+    checkBoxes('pick','data-lg',d.memberFeat);
+    checkBoxes('pick','data-noti',d.noti);
+
+    if(d.domain==='custom')document.getElementById('customDomain').style.display='block';
+  }
+
+  /* ---------- 網域切換顯示 ---------- */
+  document.querySelectorAll('input[name="domain"]').forEach(function(r){
+    r.addEventListener('change',function(){
+      document.getElementById('customDomain').style.display=(this.value==='custom')?'block':'none';
+    });
+  });
+
+  /* ---------- 監聽 ---------- */
+  document.addEventListener('input',function(){progress();save()});
+  document.addEventListener('change',function(){progress();save()});
+
+  /* ---------- 初始化 ---------- */
+  restore();
+  progress();
+  // 預設打開第一段
+  document.querySelector('section.card[data-sec="1"]').classList.add('open');
+})();
+</script>
+</body>
+</html>

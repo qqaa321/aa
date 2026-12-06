@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>訂單已收到 — Time Traveler</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .step-list{text-align:left;margin:32px 0 0;padding:0;list-style:none;display:grid;gap:0}
+  .step-list li{
+    display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line-2);
+    font-size:13px;color:var(--ink-2);line-height:1.7;
+  }
+  .step-list li:last-child{border-bottom:none}
+  .step-list .n{
+    flex:0 0 22px;height:22px;border-radius:50%;background:var(--bg-3);
+    display:grid;place-items:center;font-size:10.5px;font-weight:600;color:var(--ink-3);margin-top:1px;
+  }
+  .step-list li.done .n{background:var(--ink);color:#fff}
+  .step-list b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"></header>
+
+<div class="wrap-n">
+  <div class="done-wrap" id="done">
+    <div class="done-box">
+      <div class="done-mark" style="background:var(--bg-3)">…</div>
+      <h1>載入中</h1>
+    </div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+  UI.init('done');
+  var box = document.getElementById('done');
+  var o = TT.lastOrder();
+  var lineHref = 'https://line.me/R/ti/p/' + TT.CFG.lineId;
+
+  if (!o) {
+    box.innerHTML = '<div class="done-box">' +
+      '<h1 style="font-weight:300">找不到訂單</h1>' +
+      '<p>可能是連結已失效，或你直接打開了這個頁面。</p>' +
+      '<div class="done-actions"><a class="btn" href="shop.html">回商品列表</a><a class="btn ghost" href="index.html">回首頁</a></div>' +
+      '</div>';
+    return;
+  }
+
+  var itemsHtml = (o.items || []).map(function(x){
+    return '<div class="side-line" style="text-align:left">' +
+      '<div class="n"><b>' + TT.esc(x.name) + '</b><span>' + (x.spec ? TT.esc(x.spec) : TT.esc(x.unit)) + ' × ' + x.qty + '</span></div>' +
+      '<div class="p">' + TT.money(x.price * x.qty) + '</div>' +
+    '</div>';
+  }).join('');
+
+  box.innerHTML =
+    '<div class="done-box">' +
+      '<div class="done-mark">' + UI.icon('check') + '</div>' +
+      '<h1>已收到你的訂單</h1>' +
+      '<p>我會在 24 小時內透過 Email 與你聯繫，確認細節與付款方式。<br>請留意信件匣（也看一下垃圾郵件）。</p>' +
+      '<div class="order-no">' + TT.esc(o.order_no) + '</div>' +
+
+      '<div class="panel" style="text-align:left;margin-bottom:26px">' +
+        '<h2 style="font-size:13px;font-weight:600;margin:0 0 14px">訂單內容</h2>' +
+        itemsHtml +
+        '<div class="divider" style="margin:14px 0"></div>' +
+        '<div class="sum-row"><span>Email</span><span>' + TT.esc(o.email) + '</span></div>' +
+        '<div class="sum-row total" style="border-top:none;padding-top:0;margin-top:8px"><span>合計</span><b>' + TT.money(o.total) + '</b></div>' +
+      '</div>' +
+
+      '<ul class="step-list">' +
+        '<li class="done"><span class="n">1</span><div><b>訂單已送出</b>系統已記錄你的需求</div></li>' +
+        '<li><span class="n">2</span><div><b>我聯繫你確認</b>24 小時內回覆細節與實際費用</div></li>' +
+        '<li><span class="n">3</span><div><b>你付款</b>確認後提供匯款資訊</div></li>' +
+        '<li><span class="n">4</span><div><b>交付成果</b>完成後交給你確認</div></li>' +
+      '</ul>' +
+
+      '<div class="done-actions" style="margin-top:32px">' +
+        '<a class="btn btn-line" href="' + lineHref + '" target="_blank" rel="noopener">加 LINE 追蹤進度</a>' +
+        '<a class="btn ghost" href="shop.html">繼續選購</a>' +
+      '</div>' +
+      '<p class="hint" style="margin-top:22px">有問題直接加 LINE 問最快。</p>' +
+    '</div>';
+})();
+</script>
+</body>
+</html>
