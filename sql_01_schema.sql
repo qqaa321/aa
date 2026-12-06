@@ -260,10 +260,12 @@ drop policy if exists "settings_owner_write" on public.app_settings;
 create policy "settings_owner_write" on public.app_settings
   for all using (public.sow_is_owner()) with check (public.sow_is_owner());
 
-insert into public.app_settings (id, brand_name, tagline, payment_info)
+insert into public.app_settings (id, brand_name, tagline, contact_line, contact_email, payment_info)
 values (1, 'Time Traveler',
-        '帳號代辦、成品號、代購、網站建置 — 全程人工協助，交付前逐項檢查。',
-        '')
+        '繁瑣的註冊、驗證與建置，交給懂流程的人處理 — 全程人工，交付前逐項檢查。',
+        '@898vpmwu',
+        '',
+        '人工對帳：下單後由專人確認金額與付款方式，確認付款後才開始處理。')
 on conflict (id) do nothing;
 
 -- ============================================================
