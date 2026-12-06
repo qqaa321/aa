@@ -1,0 +1,14 @@
+{
+  "name": "tt-ecpay-telegram-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telegram → 綠界 ATM 帳號產生器",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
