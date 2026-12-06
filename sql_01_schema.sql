@@ -356,6 +356,16 @@ $$;
 
 grant execute on function public.place_order(jsonb, text, text, text, text, text, text) to anon, authenticated;
 
+--- 補充：後台讀寫需要的表級權限（authenticated 角色）
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.app_settings, public.categories, public.products to anon, authenticated;
+grant select, insert, update, delete on
+  public.categories, public.products, public.orders, public.order_items,
+  public.inquiries, public.app_settings to authenticated;
+grant select, update on public.profiles to authenticated;
+grant all on public.categories, public.products, public.orders, public.order_items,
+  public.inquiries, public.app_settings, public.profiles to service_role;
+
 -- ============================================================
 -- 10. RPC：詢價送出
 -- ============================================================
