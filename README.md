@@ -1,30 +1,39 @@
-# Time Traveler — 開站設定表
+# Time Traveler 網站
 
-這個 HTML 檔案是一份「引導式問卷」，把你的品牌、服務、憑證一次填完，
-最後按一個鍵產出一段文字，直接貼給 AI 就能開始建網站。
+極簡白風格的服務電商站，賣虛擬服務：帳號代辦、成品號、代購、網站建置、App 製作、數據與流量。
+
+## 技術架構
+
+- **前端**：純 HTML + CSS + JS（GitHub Pages 免費託管）
+- **資料庫 / 會員**：Supabase
+- **後端 / 推播**：Cloudflare Worker
+- **通知**：LINE Messaging API
 
 ## 檔案
 
-- `setup.html` — 主問卷（直接用瀏覽器打開即可）
-- `screenshots/` — 預覽圖（桌機 + 手機）
-
-## 使用方式
-
-1. 下載或用瀏覽器打開 `setup.html`
-2. 依序填寫 7 段
-3. 按底部「產生設定」或上方「預覽要貼給 AI 的內容」
-4. 複製產生的文字，貼給幫你建站的 AI
-
-## 憑證取得連結
-
-| 憑證 | 連結 |
+| 檔案 | 用途 |
 |---|---|
-| GitHub Token | https://github.com/settings/tokens/new |
-| Cloudflare Token | https://dash.cloudflare.com/profile/api-tokens |
-| LINE Channel | https://developers.line.biz/console/ |
+| `index.html` | 首頁 |
+| `shop.html` | 商品列表 |
+| `product.html` | 商品詳情 |
+| `checkout.html` | 結帳 |
+| `done.html` | 完成頁 |
+| `login.html` / `account.html` | 會員登入 / 帳號中心 |
+| `admin.html` | 店長後台 |
+| `css/style.css` | 樣式 |
+| `js/store.js` / `js/ui.js` | 資料層與共用 UI |
+| `sql_01_schema.sql` | 資料庫建表 |
+| `sql_02_seed.sql` | 商品種子資料 |
+| `03_make_owner.sql` | 設定店長帳號 |
+| `setup.html` | 開站設定問卷 |
+| `worker/` | Cloudflare Worker 原始碼 |
 
-## 注意
+## 快速上線
 
-- 資料會自動存在瀏覽器 localStorage，關閉分頁不會消失
-- 憑證欄位使用 password 遮罩，避免被旁人看到
-- 如果沒有取得 lineUid，可以在通知段落留空，AI 會教你怎麼拿
+1. 執行 `sql_01_schema.sql` 到 Supabase SQL Editor
+2. 執行 `sql_02_seed.sql`
+3. 在 Supabase Authentication 建立店長帳號（Auto Confirm）
+4. 執行 `03_make_owner.sql`（記得改成你的 email）
+5. 打開網站與後台測試
+
+詳細步驟見 `維護手冊.md`。
