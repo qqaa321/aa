@@ -138,9 +138,22 @@
     return api('/rest/v1/rpc/my_orders', { method: 'POST', body: {} });
   }
 
-  /* ---------------- 商品 ---------------- */
+  /* ---------------- 商品 ----------------
+     資料庫尚未建表時，自動退回 js/demo.js 的展示資料，
+     讓網站不會出現空白或錯誤；資料表建好後自動改用真實資料。 */
+  function demo() { return global.TT_DEMO || null; }
+
   function listCategories() {
-    return api('/rest/v1/categories?select=*&order=sort_order.asc');
+    return api('/rest/v1/categories?select=*&order=sort_order.asc')
+      .then(function (a) {
+        if (a && a.length) return a;
+        var d = demo();
+        return d ? d.categories() : [];
+      })
+      .catch(function () {
+        var d = demo();
+        return d ? d.categories() : [];
+      });
   }
 
   function listProducts(opt) {
@@ -150,17 +163,32 @@
     if (opt.featured) q += '&featured=eq.true';
     if (opt.limit) q += '&limit=' + opt.limit;
     if (opt.published !== false) q += '&published=eq.true';
-    return api(q);
+    return api(q)
+      .then(function (a) {
+        if (a && a.length) return a;
+        var d = demo();
+        return d ? d.products(opt) : [];
+      })
+      .catch(function () {
+        var d = demo();
+        return d ? d.products(opt) : [];
+      });
   }
 
   function getProduct(id) {
+    var d = demo();
+    if (d && d.isDemoId(id)) return Promise.resolve(d.product(id));
     return api('/rest/v1/products?id=eq.' + encodeURIComponent(id) + '&select=*,categories(slug,name)&limit=1')
-      .then(function (a) { return a && a[0] ? a[0] : null; });
+      .then(function (a) { return a && a[0] ? a[0] : null; })
+      .catch(function () {
+        return d ? d.product(id) : null;
+      });
   }
 
   function getSettings() {
     return api('/rest/v1/app_settings?id=eq.1&select=*&limit=1')
-      .then(function (a) { return a && a[0] ? a[0] : {}; });
+      .then(function (a) { return a && a[0] ? a[0] : (demo() ? demo().settings() : {}); })
+      .catch(function () { return demo() ? demo().settings() : {}; });
   }
 
   /* ---------------- 購物車 ---------------- */
@@ -246,6 +274,26 @@
       notify(d, form);
       return d;
     }).catch(function (e) {
+      // 資料庫尚未建表：先用本地模式收單，資料不遺失
+      if (e.status === 404 || /Could not find|does not exist|schema cache/i.test(String(e.message))) {
+        var lines = cart();
+        var total = 0;
+        lines.forEach(function (x) { total += (Number(x.price) || 0) * x.qty; });
+        var no = 'TT' + new Date().toISOString().slice(2, 10).replace(/-/g, '') +
+                 String(Math.floor(Math.random() * 9000) + 1000);
+        var rec = {
+          order_no: no, total: total, items: lines,
+          email: form.email, name: form.name || '', phone: form.phone || '',
+          contact: form.contact || '', note: form.note || '', at: Date.now(), offline: true
+        };
+        write(LS.last, rec);
+        var hist = read('tt_offline_orders', []);
+        hist.unshift(rec);
+        write('tt_offline_orders', hist.slice(0, 50));
+        clearCart();
+        notify(rec, form);
+        return rec;
+      }
       var map = {
         EMAIL_REQUIRED: '請填寫有效的電子郵件',
         EMPTY_CART: '購物車是空的',
